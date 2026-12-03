@@ -104,7 +104,7 @@ const fl=mesh(new T.PlaneGeometry(GW*S,GH*S),M3(0xffffff,.28,.05,{map:floorT}),G
 const ceilT=tex(256,256,(g,w,h)=>{g.fillStyle="#e9eef2";g.fillRect(0,0,w,h);speck(g,w,h,1500,.18);g.strokeStyle="#bcc7d0";g.lineWidth=4;g.strokeRect(0,0,w,h)},GW*2,GH*2);
 const ce=mesh(new T.PlaneGeometry(GW*S,GH*S),M3(0xffffff,.95,0,{map:ceilT,emissive:0x222a30}),GW*S/2,HW,GH*S/2,scene,false);ce.rotation.x=Math.PI/2;
 const wallMat=accent=>M3(0xffffff,.75,0,{map:tex(256,512,(g,w,h)=>{g.fillStyle="#e8eef2";g.fillRect(0,0,w,h);speck(g,w,h,1800,.12);g.fillStyle=accent;g.fillRect(0,h*.6,w,h*.4);speck(g,w,h,500,.1);g.fillStyle="#123a66";g.fillRect(0,h*.585,w,h*.035);g.fillStyle="#5d6f80";g.fillRect(0,h*.965,w,h*.035);g.fillStyle="rgba(0,0,0,.07)";g.fillRect(0,0,2,h)})});
-const WM={1:wallMat("#e6ebf3"),2:wallMat("#a8dcd2"),3:wallMat("#c6c1e8"),4:wallMat("#93b6da"),5:wallMat("#d3dee7")};
+const WM={1:wallMat("#e6ebf3"),2:wallMat("#a8dcd2"),3:wallMat("#e9e4d6"),4:wallMat("#93b6da"),5:wallMat("#d3dee7")};
 const wg=new T.BoxGeometry(S,HW,S);
 M.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=="0")mesh(wg,WM[c],(x+.5)*S,HW/2,(y+.5)*S,scene,false)}));
 scene.add(new T.HemisphereLight(0xf4f9ff,0x5b6b7d,.5));
@@ -140,14 +140,15 @@ const rim=mesh(new T.TorusGeometry(.235,.026,10,32),inner,0,.77,0,o);rim.rotatio
 const base=mesh(new T.TorusGeometry(.25,.025,8,8),dark,0,.14,0,o);base.rotation.x=Math.PI/2;
 [0,1,2,3].forEach(i=>{const a=i*Math.PI/2+.78;ball(.05,dark,Math.cos(a)*.25,.05,Math.sin(a)*.25,o);box(.025,.12,.025,steel,Math.cos(a)*.24,.14,Math.sin(a)*.24,o)});
 const lab=label("☣ R.P.B.I.",.28,.17,"#2b333d","#fff",96);mesh(new T.CylinderGeometry(.204,.196,.17,20,1,true,-.75,1.5),lab,0,.38,0,o,false)}
+function sharps(o){box(.26,.25,.19,glass(0xf2f6f8,.55),0,.125,0,o);box(.2,.1,.13,M3(0xaab4bd,.5),0,.055,0,o);box(.28,.08,.21,red,0,.29,0,o);box(.17,.08,.15,red,0,.36,0,o);box(.1,.012,.05,dark,0,.405,.02,o);plane(.13,.11,label("☣",.13,.11,"#fff","#b00000",330),0,.14,.097,0,o)}
 function station(gx,gy,ry){const o=group(gx,gy,ry,.3);blob(1.7,.9,0,0,o);box(1.35,.05,.45,steel,0,.72,0,o);[-.65,.65].forEach(x=>box(.04,.72,.4,steel,x,.36,0,o));
 [[-.45,red],[-.12,yellow]].forEach(([x,m])=>{const k=new T.Group();k.position.set(x,.745,0);k.scale.setScalar(.55);o.add(k);bagStand(k,m)});
-box(.3,.3,.24,red,.36,.9,0,o);box(.31,.07,.25,white,.36,1.08,0,o);box(.12,.02,.05,dark,.36,1.12,0,o);
-plane(.22,.13,label("☣ RPBI",.22,.13,"#fff","#b00000",110),.36,.9,.122,0,o);plane(1.2,.22,label("☣ RESIDUOS PELIGROSOS BIOLÓGICO-INFECCIOSOS",1.2,.22,"#fff","#b00000",27),0,1.5,-.18,0,o)}
+{const k=new T.Group();k.position.set(.36,.745,0);o.add(k);sharps(k)}
+plane(1.2,.22,label("☣ RESIDUOS PELIGROSOS BIOLÓGICO-INFECCIOSOS",1.2,.22,"#fff","#b00000",27),0,1.5,-.18,0,o)}
 function orLamp(gx,gy){const o=group(gx,gy);cyl(.04,.04,.6,steel,0,HW-.3,0,o);cyl(.18,.52,.2,white,0,HW-.65,0,o,32);const f=mesh(new T.CircleGeometry(.44,32),lampM,0,HW-.76,0,o,false);f.rotation.x=Math.PI/2}
 stretcher(1.65,3.3,0);stretcher(7.2,3.95,Math.PI/2);ivPole(1.3,2.65);ivPole(8.55,1.5);monitor(7.2,1.4,0);station(6.2,4.82,Math.PI);
 station(11,4.82,Math.PI);
-cabinet(4.5,12.82,Math.PI);cabinet(1.2,11,Math.PI/2);cabinet(7.82,11,-Math.PI/2);station(6.2,9.18,0);
+station(6.2,9.18,0);
 bed(11.2,12.2,0);bed(16.3,10,0);ivPole(16.7,9.4);monitor(10.4,11.4,Math.PI/2);station(13,9.18,0);
 /* cortinas, puertas, relojes y dispensadores */
 function curtain(gx,gy,ry){const o=group(gx,gy,ry);box(1.5,.03,.03,steel,0,2.45,0,o);const m=M3(0x5fa8d8,.9);for(let i=0;i<9;i++)cyl(.09,.1,2,m,-.68+i*.17,1.42,i%2?.04:-.04,o,10)}
@@ -256,6 +257,47 @@ plane(1.15,.42,new T.MeshBasicMaterial({transparent:true,toneMapped:false,map:te
 /* puertas rotuladas y líneas de luz */
 [[17,10.9,"CUARTO DE LIMPIEZA"],[10,12.3,"ÁREA DE TRANSFER"]].forEach(([x,y,n])=>{const d=group(x,y,x>13?-Math.PI/2:Math.PI/2);box(1.15,2.3,.05,steel,0,1.15,.015,d);box(1.05,2.22,.04,white,0,1.12,.04,d);box(.14,.035,.07,steel,.34,1.05,.08,d);plane(.7,.14,label(n,.7,.14,"#d9dde2","#222",40),0,1.7,.065,0,d)});
 [11.2,15.8].forEach(x=>box(.07,.02,3.6*S,line,x*S,HW-.012,11*S,scene).castShadow=false);
+}
+
+/* ---------- laboratorio, según fotos ---------- */
+{const gray=M3(0x8b9096,.3,.6),cream=M3(0xf1eee4,.5),blue=M3(0x1d4a7c,.5),cyan=M3(0x4bb4e6,.35),wine=M3(0x8d1f27,.35);
+const marble=M3(0xffffff,.2,.08,{map:tex(512,256,(g,w,h)=>{g.fillStyle="#d9dade";g.fillRect(0,0,w,h);for(let i=0;i<60;i++){g.strokeStyle=`rgba(105,110,122,${.1+Math.random()*.25})`;g.lineWidth=Math.random()*2+.4;let x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<6;k++){x+=Math.random()*40-6;y+=Math.random()*24-12;g.lineTo(x,y)}g.stroke()}speck(g,w,h,900,.18)})});
+const ft=tex(256,256,(g,w,h)=>{g.fillStyle="#e9e8e3";g.fillRect(0,0,w,h);speck(g,w,h,300,.1);g.strokeStyle="#c9c8c2";g.lineWidth=3;g.strokeRect(0,0,w,h)},14,8);
+const f=mesh(new T.PlaneGeometry(7*S,4*S),M3(0xffffff,.18,.08,{map:ft}),4.5*S,.004,11*S,scene,false);f.rotation.x=-Math.PI/2;
+/* mesetas con puertas; (gx,gy) centro, len en metros */
+function counter(gx,gy,ry,len){const o=group(gx,gy,ry);box(len,.84,.56,cream,0,.44,0,o);box(len+.04,.07,.64,marble,0,.9,.02,o);box(len,.16,.04,marble,0,1.01,-.28,o);
+const n=Math.round(len/.55);for(let i=0;i<n;i++){const x=-len/2+(i+.5)*len/n;box(len/n-.025,.74,.015,white,x,.45,.285,o);ball(.02,steel,x+(i%2?-1:1)*.17,.72,.305,o)}
+const k=Math.ceil(len/(.28*S));for(let i=0;i<=k;i++){const d=(-len/2+i*len/k)/S;solids.push([gx+Math.cos(ry)*d,gy-Math.sin(ry)*d,.14])}return o}
+const back=counter(4.5,12.84,Math.PI,9.6),west=counter(1.16,11.1,Math.PI/2,3.4),east=counter(7.84,10.75,-Math.PI/2,2.9);
+const sign=(t,x,y,z,ry,p,w=.8)=>plane(w,.17,label(t,w,.17,"#f4f4f6","#3a2166",Math.round(290*.17/w*1.3)),x,y,z,ry,p);
+/* muro del fondo: refrigeradores, vitrinas y equipos */
+["HEMOTRANSFUSIÓN","REACTIVOS","CONTROLES"].forEach((t,i)=>{const x=-1.1+i*1.1;box(.98,.78,.3,gray,x,2.02,-.13,back);box(.9,.03,.02,dark,x,2.36,.03,back);plane(.5,.1,label(t,.5,.1,"#fff","#222",50),x,1.8,.023,0,back)});
+[-2.35,2.35].forEach(x=>{box(1.2,.8,.28,white,x,2.02,-.14,back);box(1.02,.64,.02,glass(),x,2.02,.02,back);box(.98,.025,.2,paper,x,2.02,-.1,back)});
+box(.55,.52,.45,white,-1.9,1.2,-.02,back);box(.18,.34,.02,dark,-2.05,1.24,.215,back);
+box(.62,.38,.04,dark,-.1,1.33,-.12,back);box(.05,.14,.05,steel,-.1,1.01,-.12,back);box(.5,.025,.18,dark,-.1,.95,.12,back);
+box(.82,.45,.45,white,1.5,1.16,-.02,back);box(.68,.22,.02,dark,1.5,1.24,.215,back);
+sign("HEMATOLOGÍA",-2,1.58,-.265,0,back);sign("QUÍMICA CLÍNICA",.3,1.58,-.265,0,back,.9);sign("LABORATORIO",1.6,1.58,-.265,0,back);
+[-3.3,3.3].forEach(x=>{box(.5,.012,.4,steel,x,.94,.02,back);box(.42,.01,.32,dark,x,.945,.02,back);cyl(.018,.018,.28,steel,x,1.06,-.2,back);box(.03,.03,.17,steel,x,1.2,-.12,back);box(.24,.36,.14,dark,x+.45,1.5,-.2,back)});
+/* muro de coagulación con punzocortantes */
+sign("COAGULACIÓN",-.2,1.75,-.265,0,west,.9);
+box(.48,.19,.3,cyan,1.15,1.03,0,west);box(.26,.012,.14,dark,1.1,1.13,.02,west);box(.28,.11,.26,wine,.68,.99,0,west);box(.34,.09,.24,white,.28,.98,0,west);
+{const k=new T.Group();k.position.set(-.12,.935,-.1);west.add(k);sharps(k)}
+plane(.34,.14,label("☣ R.P.B.I.",.34,.14,"#fff","#a30000",90),-.12,1.52,-.262,0,west);
+box(.62,.4,.46,gray,-1,1.14,-.02,west);[-.16,.14].forEach(x=>box(.24,.17,.02,white,-1+x,1.23,.215,west));box(.3,.13,.02,cyan,-1,1.02,.216,west);
+for(let i=0;i<6;i++){cyl(.016,.016,.28,white,1.5-i*.07,1.28,-.22,west,8);ball(.028,[yellow,sky,navy,red][i%4],1.5-i*.07,1.44,-.22,west)}
+box(.26,.05,.16,sky,1.55,.96,.1,west);for(let i=0;i<8;i++){cyl(.012,.012,.14,glass(0xffffff,.6),1.46+(i%4)*.06,1.04,.07+(i>3?.06:0),west,8);ball(.016,i%2?red:navy,1.46+(i%4)*.06,1.12,.07+(i>3?.06:0),west)}
+/* escritorio y archivo */
+box(.55,.36,.04,dark,.5,1.3,-.1,east);box(.05,.14,.05,steel,.5,.99,-.1,east);box(.45,.025,.17,white,.5,.95,.1,east);
+box(2.2,.05,.3,white,-.1,1.65,-.14,east);for(let i=0;i<18;i++)box(.085,.38,.25,i%5?M3(0xd9507a,.6):white,-1.05+i*.1,1.87,-.14,east);
+/* refrigerador de puerta de vidrio */
+const r=group(7.7,12.35,-Math.PI/2,.2);blob(1,1,0,0,r);box(.7,1.85,.6,steel,0,.93,-.03,r);box(.64,1.4,.02,dark,0,1.12,.275,r);[.65,1,1.35,1.7].forEach(y=>{box(.58,.02,.02,steel,0,y,.29,r);for(let i=0;i<5;i++)box(.08,.13,.015,i%2?paper:sky,-.22+i*.11,y+.08,.29,r)});box(.03,.6,.05,dark,.28,1.15,.31,r);
+/* toma de muestras */
+const c=group(2.9,9.4,0,.2);blob(1,.9,0,0,c);box(.55,.1,.5,blue,0,.52,0,c);box(.52,.6,.08,blue,0,.95,-.24,c);[-.4,.4].forEach(x=>{box(.16,.08,.36,blue,x,.78,.08,c);cyl(.022,.022,.76,white,x*.75,.38,.22,c);cyl(.022,.022,.76,white,x*.75,.38,-.24,c)});
+const t=group(1.9,9.25,0,.2);box(.8,.035,.4,steel,0,.85,0,t);box(.78,.025,.38,steel,0,.2,0,t);[-.37,.37].forEach(x=>[-.17,.17].forEach(z=>cyl(.015,.015,.84,steel,x,.43,z,t,8)));
+{const k=new T.Group();k.position.set(.2,.87,0);t.add(k);sharps(k)}box(.24,.06,.14,sky,-.15,.9,0,t);
+const pb=group(3.5,9.22,0,.13);box(.28,.45,.28,red,0,.25,0,pb);box(.31,.06,.31,red,0,.51,0,pb);
+/* salida */
+plane(.6,.22,label("SALIDA",.6,.22,"#0b7a3b","#fff",130),4.5*S,2.62,9*S+.016,0);
 }
 
 /* ---------- residuos ---------- */
