@@ -157,7 +157,10 @@ const clockM=new T.MeshBasicMaterial({toneMapped:false,transparent:true,map:tex(
 [2.2,7.4,11,16].forEach((x,i)=>{const o=group(x,i%2?13:1,i%2?Math.PI:0);box(.22,.34,.12,white,0,1.35,.07,o);box(.12,.1,.02,sky,0,1.36,.14,o);box(.34,.2,.1,paper,.42,1.4,.06,o)});
 [[1,2.4,Math.PI/2],[17,2,-Math.PI/2],[1,12,Math.PI/2]].forEach(([x,y,ry])=>{const o=group(x,y,ry);box(1.15,2.25,.05,steel,0,1.125,.02,o);box(1.03,2.17,.04,wood,0,1.09,.04,o);box(.35,.6,.02,glass(0xbfe6ff,.6),0,1.55,.07,o);box(.14,.035,.06,steel,.37,1.02,.09,o)});
 [["URGENCIAS",4.5,6,0],["QUIRÓFANO",13.5,6,0],["LABORATORIO",4.5,8,Math.PI],["HOSPITALIZACIÓN",13.5,8,Math.PI]].forEach(([n,x,y,ry])=>plane(1.8,.34,label(n,1.8,.34,"#123a66","#fff",50),x*S,2.55,y*S+(ry?-.012:.012),ry));
-plane(3.4,.7,label("Saint Luke's · Seguridad e Higiene",3.4,.7,"#123a66","#a9e0ff",32),1*S+.012,2,7*S,Math.PI/2);
+/* logotipo institucional al fondo del pasillo */
+const logoT=new T.TextureLoader().load("logo-sl.png");logoT.encoding=T.sRGBEncoding;
+plane(1.5*311/347,1.5,new T.MeshBasicMaterial({map:logoT,transparent:true,toneMapped:false}),1*S+.014,2.17,7*S,Math.PI/2);
+plane(2.9,.46,label("Saint Luke's · Seguridad e Higiene",2.9,.46,"#123a66","#a9e0ff",29),1*S+.012,.92,7*S,Math.PI/2);
 [[2.5,6,0],[15.5,8,Math.PI]].forEach(([x,y,ry])=>plane(.9,1.2,new T.MeshBasicMaterial({toneMapped:false,map:tex(300,400,g=>{g.fillStyle="#fff";g.fillRect(0,0,300,400);g.fillStyle="#123a66";g.fillRect(0,0,300,70);g.fillStyle="#fff";g.textAlign="center";g.font="bold 30px sans-serif";g.fillText("SEPARA BIEN",150,46);["#c4161c","#f2c200","#c4161c"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(40,100+i*92,70,66)});g.fillStyle="#123a66";g.font="bold 26px sans-serif";g.textAlign="left";["Sangre","Patológicos","Punzocortantes"].forEach((s,i)=>g.fillText(s,122,142+i*92))})}),x*S,1.65,y*S+(ry?-.014:.014),ry));
 
 /* ---------- sala de urgencias, según foto ---------- */
