@@ -151,11 +151,11 @@ cabinet(4.5,12.82,Math.PI);cabinet(1.2,11,Math.PI/2);cabinet(7.82,11,-Math.PI/2)
 bed(11.2,12.2,0);bed(16.3,10,0);ivPole(16.7,9.4);monitor(10.4,11.4,Math.PI/2);station(13,9.18,0);
 /* cortinas, puertas, relojes y dispensadores */
 function curtain(gx,gy,ry){const o=group(gx,gy,ry);box(1.5,.03,.03,steel,0,2.45,0,o);const m=M3(0x5fa8d8,.9);for(let i=0;i<9;i++)cyl(.09,.1,2,m,-.68+i*.17,1.42,i%2?.04:-.04,o,10)}
-curtain(15.4,12.4,Math.PI/2);curtain(12.4,12.4,Math.PI/2);
+
 const clockM=new T.MeshBasicMaterial({toneMapped:false,transparent:true,map:tex(128,128,g=>{g.fillStyle="#fff";g.strokeStyle="#123a66";g.lineWidth=9;g.beginPath();g.arc(64,64,56,0,7);g.fill();g.stroke();g.lineWidth=6;g.beginPath();g.moveTo(64,24);g.lineTo(64,64);g.lineTo(92,78);g.stroke()})});
 
 [2.2,7.4,11,16].forEach((x,i)=>{const o=group(x,i%2?13:1,i%2?Math.PI:0);box(.22,.34,.12,white,0,1.35,.07,o);box(.12,.1,.02,sky,0,1.36,.14,o);box(.34,.2,.1,paper,.42,1.4,.06,o)});
-[[1,2.4,Math.PI/2],[17,2,-Math.PI/2],[1,12,Math.PI/2],[17,11.8,-Math.PI/2]].forEach(([x,y,ry])=>{const o=group(x,y,ry);box(1.15,2.25,.05,steel,0,1.125,.02,o);box(1.03,2.17,.04,wood,0,1.09,.04,o);box(.35,.6,.02,glass(0xbfe6ff,.6),0,1.55,.07,o);box(.14,.035,.06,steel,.37,1.02,.09,o)});
+[[1,2.4,Math.PI/2],[17,2,-Math.PI/2],[1,12,Math.PI/2]].forEach(([x,y,ry])=>{const o=group(x,y,ry);box(1.15,2.25,.05,steel,0,1.125,.02,o);box(1.03,2.17,.04,wood,0,1.09,.04,o);box(.35,.6,.02,glass(0xbfe6ff,.6),0,1.55,.07,o);box(.14,.035,.06,steel,.37,1.02,.09,o)});
 [["URGENCIAS",4.5,6,0],["QUIRÓFANO",13.5,6,0],["LABORATORIO",4.5,8,Math.PI],["HOSPITALIZACIÓN",13.5,8,Math.PI]].forEach(([n,x,y,ry])=>plane(1.8,.34,label(n,1.8,.34,"#123a66","#fff",50),x*S,2.55,y*S+(ry?-.012:.012),ry));
 plane(3.4,.7,label("Saint Luke's · Seguridad e Higiene",3.4,.7,"#123a66","#a9e0ff",32),1*S+.012,2,7*S,Math.PI/2);
 [[2.5,6,0],[15.5,8,Math.PI]].forEach(([x,y,ry])=>plane(.9,1.2,new T.MeshBasicMaterial({toneMapped:false,map:tex(300,400,g=>{g.fillStyle="#fff";g.fillRect(0,0,300,400);g.fillStyle="#123a66";g.fillRect(0,0,300,70);g.fillStyle="#fff";g.textAlign="center";g.font="bold 30px sans-serif";g.fillText("SEPARA BIEN",150,46);["#c4161c","#f2c200","#c4161c"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(40,100+i*92,70,66)});g.fillStyle="#123a66";g.font="bold 26px sans-serif";g.textAlign="left";["Sangre","Patológicos","Punzocortantes"].forEach((s,i)=>g.fillText(s,122,142+i*92))})}),x*S,1.65,y*S+(ry?-.014:.014),ry));
@@ -229,6 +229,32 @@ const panel=new T.MeshBasicMaterial({color:0xfff6dc,toneMapped:false}),bl=new T.
 for(let i=0;i<5;i++){const d=mesh(new T.CircleGeometry(.07,16),bl,(10.8+i*1.35)*S,HW-.008,Z+.4,scene,false);d.rotation.x=Math.PI/2}
 }
 
+/* ---------- hospitalización y pasillo, según fotos ---------- */
+{const X=13.5*S,Z=13*S,serif="Georgia,'Times New Roman',serif",bl=new T.MeshBasicMaterial({color:0x4a63ff,toneMapped:false}),line=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false});
+const whiteT=(rx,ry)=>tex(256,256,(g,w,h)=>{g.fillStyle="#edf0f4";g.fillRect(0,0,w,h);speck(g,w,h,250,.1);g.strokeStyle="#d5dae1";g.lineWidth=2;g.strokeRect(0,0,w,h)},rx,ry);
+const floor=(w,d,x,z,rx,ry)=>{const f=mesh(new T.PlaneGeometry(w,d),M3(0xffffff,.1,.12,{map:whiteT(rx,ry)}),x,.004,z,scene,false);f.rotation.x=-Math.PI/2};
+floor(7*S,4*S,X,11*S,7,4);floor(16*S,2*S,9*S,7*S,16,2);
+const spot=(x,z)=>{const d=mesh(new T.CircleGeometry(.07,16),bl,x,HW-.008,z,scene,false);d.rotation.x=Math.PI/2};
+/* pasillo: líneas de luz, LED azules y puertas del quirófano */
+[6.55,7.45].forEach(y=>{for(let x=1.4;x<16.8;x+=1.5){const q=box(2.1,.02,.07,line,x*S+.6,HW-.012,y*S,scene);q.castShadow=false}});
+for(let x=2;x<17;x+=2)[6.15,7.85].forEach(y=>spot(x*S,y*S));
+const q=group(17,7,-Math.PI/2);[-.62,.62].forEach(x=>{box(1.2,2.4,.06,steel,x,1.2,.035,q);box(.24,.5,.02,M3(0x14362c,.1,.3),x*.55,1.6,.07,q)});box(.02,2.4,.02,dark,0,1.2,.072,q);
+plane(2.6,.24,label("HYBRID OR · OPERATING THEATRE",2.6,.24,"#eef1f5","#2b333d",30),0,2.62,.04,0,q);
+/* muro de mármol y logotipo en azul */
+const marble=tex(1024,600,(g,w,h)=>{g.fillStyle="#e6e7ea";g.fillRect(0,0,w,h);for(let i=0;i<110;i++){g.strokeStyle=`rgba(110,115,128,${.05+Math.random()*.2})`;g.lineWidth=Math.random()*2+.3;let x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<8;k++){x+=Math.random()*30-8;y+=Math.random()*34-6;g.lineTo(x,y)}g.stroke()}speck(g,w,h,2000,.15)});
+plane(5.8,HW,M3(0xffffff,.16,.1,{map:marble}),X,HW/2,Z-.015,Math.PI);
+plane(2.8,1,new T.MeshBasicMaterial({transparent:true,toneMapped:false,map:tex(1120,400,g=>{g.fillStyle="#1559b0";g.textBaseline="middle";g.textAlign="center";g.font=`bold 190px ${serif}`;g.fillText("Saint Luke´s",560,160,1080);g.textAlign="right";g.font="bold 78px system-ui,sans-serif";g.fillText("HOSPITALS",1060,320)})}),X,2.2,Z-.03,Math.PI);
+for(let i=-2;i<=2;i+=2)spot(X+i,Z-.3);
+/* Nurse Station */
+const o=group(13.8,12.2,Math.PI);[-.8,-.4,0,.4,.8].forEach(dx=>solids.push([13.8+dx,12.2,.26]));blob(5,1.3,0,0,o);
+const black=M3(0x121316,.12,.25);box(4,1,.55,black,0,.5,0,o);box(4.12,.07,.68,black,0,1.04,0,o);
+plane(1.15,.42,new T.MeshBasicMaterial({transparent:true,toneMapped:false,map:tex(580,210,g=>{g.fillStyle=g.strokeStyle="#d6ab52";g.textBaseline="middle";g.font="bold 70px system-ui,sans-serif";g.fillText("NURSE",200,70);g.fillText("STATION",200,150);g.beginPath();g.arc(90,45,22,0,7);g.fill();g.beginPath();g.moveTo(90,70);g.lineTo(130,160);g.lineTo(50,160);g.fill();g.fillRect(72,160,12,40);g.fillRect(96,160,12,40);g.fillRect(165,30,7,150)})}),1.25,.62,.282,0,o);
+[-1.2,0,1.2].forEach(x=>{box(.65,.42,.05,white,x,1.38,-.08,o);box(.06,.14,.06,steel,x,1.13,-.08,o)});
+/* puertas rotuladas y líneas de luz */
+[[17,10.9,"CUARTO DE LIMPIEZA"],[10,12.3,"ÁREA DE TRANSFER"]].forEach(([x,y,n])=>{const d=group(x,y,x>13?-Math.PI/2:Math.PI/2);box(1.15,2.3,.05,steel,0,1.15,.015,d);box(1.05,2.22,.04,white,0,1.12,.04,d);box(.14,.035,.07,steel,.34,1.05,.08,d);plane(.7,.14,label(n,.7,.14,"#d9dde2","#222",40),0,1.7,.065,0,d)});
+[11.2,15.8].forEach(x=>box(.07,.02,3.6*S,line,x*S,HW-.012,11*S,scene).castShadow=false);
+}
+
 /* ---------- residuos ---------- */
 const MODELS=[
 o=>{const b=new T.Group();o.add(b);b.rotation.z=Math.PI/2;cyl(.038,.038,.25,glass(0xeaf6ff,.4),0,0,0,b);cyl(.03,.03,.08,blood,0,-.07,0,b);cyl(.012,.012,.2,white,0,.17,0,b);cyl(.045,.045,.012,white,0,.275,0,b);cyl(.075,.075,.012,white,0,.128,0,b).scale.z=.5;cyl(.018,.018,.04,sky,0,-.145,0,b);cyl(.004,.002,.17,steel,0,-.25,0,b,8);o.position.y+=.04},
@@ -251,14 +277,28 @@ const ring=mesh(new T.TorusGeometry(.46,.018,8,48),ringM,0,.03,0,o,false);ring.r
 const pin=mesh(new T.OctahedronGeometry(.075),ringM,0,1.55,0,o,false);
 Object.assign(it,{model,ring,pin})});
 
+/* ronda de clasificación */
+const tube=(pts,r,m,o)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(([x,y,z])=>new T.Vector3(x,y,z))),48,r,8),m,0,0,0,o);
+const BINS=["🔴 Bolsa roja","🟡 Bolsa amarilla","📍 Contenedor rojo de punzocortantes","⚫ No es RPBI (basura común o procedimiento interno)"];
+const FAST=[
+{n:"Placenta sin formol",c:1,e:"Es residuo patológico: bolsa amarilla.",m:o=>{const d=M3(0x6e1620,.3);ball(.2,d,0,.04,0,o,1,.22,.9);for(let i=0;i<9;i++)ball(.05,M3(0x8a2430,.35),Math.cos(i*.7)*.11,.065,Math.sin(i*.7)*.1,o,1,.45,1);tube([[0,.09,0],[.08,.12,.06],[.18,.07,.02],[.24,.05,.12],[.14,.04,.2]],.018,M3(0xb98a9a,.4),o)}},
+{n:"Punzocat con aguja, usado en un paciente",c:2,e:"La aguja tuvo contacto con el paciente: contenedor rígido de punzocortantes.",m:o=>{const b=M3(0x2a8fd0,.3);const part=(r,h,m,x)=>{cyl(r,r,h,m,x,.04,0,o).rotation.z=Math.PI/2};part(.026,.09,b,-.08);part(.018,.07,red,-.16);part(.012,.13,glass(0xeaf6ff,.7),.03);part(.003,.17,steel,.18);box(.03,.008,.09,b,-.05,.04,0,o)}},
+{n:"Gasa con una pequeña mancha de sangre seca, no gotea",c:3,e:"Solo es RPBI el material empapado, saturado o goteando sangre. Una mancha pequeña y seca no lo es.",m:o=>{box(.34,.008,.14,paper,0,.008,0,o);cyl(.065,.065,.05,white,0,.035,0,o);const q=cyl(.025,.025,.004,M3(0x7a2a22,.9),.01,.062,0,o)}},
+{n:"Catéter venoso central retirado, goteando sangre",c:0,e:"Material no anatómico goteando sangre: bolsa roja. Las agujas o guías van aparte según el protocolo.",m:o=>{const w=M3(0xeef2f5,.4);tube([[-.02,.02,0],[.12,.02,.07],[.2,.02,-.05],[.08,.02,-.14],[-.04,.02,-.12]],.008,w,o);[-.08,0,.08].forEach((z,i)=>{tube([[-.02,.02,0],[-.09,.02,z*.6],[-.16,.02,z]],.007,w,o);box(.06,.03,.035,i===1?blood:navy,-.18,.022,z,o)});box(.06,.022,.07,navy,-.02,.02,0,o);ball(.025,blood,.17,.01,-.04,o,1.4,.2,1)}},
+{n:"Sonda Foley usada, con orina y sin sangre",c:3,e:"La orina no la convierte en RPBI. Cambiaría si estuviera empapada o goteando sangre.",m:o=>{const y=M3(0xd99a1e,.35);tube([[-.18,.03,.05],[-.05,.03,-.1],[.1,.03,-.05],[.08,.03,.1],[.2,.03,.12]],.012,y,o);ball(.035,glass(0xffffff,.55),.17,.04,.115,o,1.3,1,1);tube([[-.18,.03,.05],[-.23,.03,.11],[-.24,.03,.17]],.01,y,o);ball(.018,navy,-.24,.03,.175,o)}},
+{n:"Ampolleta de medicamento rota, sin contacto con pacientes",c:3,e:"El vidrio sin contacto con pacientes ni muestras no es RPBI. Por seguridad no va suelto en bolsa: usa el recipiente rígido que indique el procedimiento interno.",m:o=>{const a=M3(0xb5651d,.1,0,{transparent:true,opacity:.85});const b=cyl(.045,.045,.17,a,-.04,.045,0,o);b.rotation.z=Math.PI/2;cyl(.047,.047,.08,paper,-.05,.045,0,o).rotation.z=Math.PI/2;cyl(.014,.04,.07,a,.14,.04,.04,o).rotation.set(0,.6,-Math.PI/2);ball(.012,a,.08,.012,-.02,o,1,.4,1)}},
+{n:"Botella de jugo vacía",c:3,e:"No tiene relación con la atención médica: basura común o reciclaje.",m:o=>{cyl(.07,.07,.22,glass(0xf7e2b0,.45),0,.11,0,o);cyl(.03,.07,.07,glass(0xf7e2b0,.45),0,.255,0,o);cyl(.033,.033,.035,navy,0,.305,0,o);cyl(.072,.072,.09,M3(0xf08a24,.6),0,.1,0,o)}}];
+function fast(i){if(i>=FAST.length){show(`<h2>📋 Última etapa</h2><p>${QUIZ.length} preguntas sobre manejo seguro.</p><button class="go" id="n">Empezar</button>`);$("n").onclick=()=>quiz(0);return}
+const f=FAST[i];ask(`<p>Clasificación ${i+1} de ${FAST.length}</p><img class="shot" alt="" src="${snapshot(f)}">`,f.n,BINS,f.c,f.e,()=>fast(i+1))}
+
 /* foto de cada residuo para la tarjeta de decisión */
-function snapshot(i){if(ITEMS[i].img)return ITEMS[i].img;
+function snapshot(it){if(it.img)return it.img;
 const s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x667788,.7));const d=new T.DirectionalLight(0xffffff,.55);d.position.set(1,2,1.5);s.add(d);
-const o=new T.Group();s.add(o);MODELS[i](o);const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()/2;
+const o=new T.Group();s.add(o);(it.m||MODELS[ITEMS.indexOf(it)])(o);const bb=new T.Box3().setFromObject(o),c=bb.getCenter(new T.Vector3()),r=bb.getSize(new T.Vector3()).length()/2;
 const k=new T.PerspectiveCamera(30,4/3,.01,20);k.position.copy(c).add(new T.Vector3(.25,.8,1).normalize().multiplyScalar(r*3.4));k.lookAt(c);
 const rt=document.createElement("canvas");rt.width=480;rt.height=360;
 renderer.setPixelRatio(1);renderer.setSize(480,360,false);const bg=renderer.getClearColor(new T.Color());renderer.setClearColor(0xcfe6f7,1);renderer.render(s,k);rt.getContext("2d").drawImage(renderer.domElement,0,0);
-renderer.setClearColor(bg,1);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));resize();renderer.render(scene,cam);return ITEMS[i].img=rt.toDataURL("image/png")}
+renderer.setClearColor(bg,1);renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));resize();renderer.render(scene,cam);return it.img=rt.toDataURL("image/png")}
 
 /* ---------- movimiento ---------- */
 const wall=(x,y)=>(M[y|0]||"")[x|0]!=="0";
@@ -289,10 +329,10 @@ function ask(pic,title,opts,correct,expl,after){
 show(`${pic}<h2>${title}</h2>`+opts.map((o,i)=>`<button class="op" data-i="${i}">${o}</button>`).join(""));
 document.querySelectorAll(".op").forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===correct;if(ok)good++;else errs.push(title);
 show(`<h2 class="${ok?"ok":"no"}">${ok?"✅ Correcto":"❌ Incorrecto"}</h2>${ok?"":`<p>Respuesta correcta: <b>${opts[correct]}</b></p>`}<p>${expl}</p><button class="go" id="n">Continuar</button>`);$("n").onclick=after})}
-function examine(){const o=near;if(!o||paused)return;ask(`<img class="shot" alt="" src="${snapshot(ITEMS.indexOf(o))}">`,o.n,OPC,o.c,o.e,()=>{o.done=true;if(ITEMS.every(i=>i.done)){show(`<h2>🏁 Hospital despejado</h2><p>Última etapa: ${QUIZ.length} preguntas sobre manejo seguro.</p><button class="go" id="n">Empezar</button>`);$("n").onclick=()=>quiz(0)}else hide()})}
+function examine(){const o=near;if(!o||paused)return;ask(`<img class="shot" alt="" src="${snapshot(o)}">`,o.n,OPC,o.c,o.e,()=>{o.done=true;if(ITEMS.every(i=>i.done)){show(`<h2>🏁 Hospital despejado</h2><p>Siguiente: ronda de clasificación con ${FAST.length} residuos.</p><button class="go" id="n">Empezar</button>`);$("n").onclick=()=>fast(0)}else hide()})}
 function quiz(i){if(i>=QUIZ.length)return end();const q=QUIZ[i];ask('<div class="big">📋</div>',q[0],q[1],q[2],q[3],()=>quiz(i+1))}
 function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function end(){const total=ITEMS.length+QUIZ.length,pc=Math.round(good/total*100),ok=pc>=80,min=Math.max(1,Math.round((Date.now()-t0)/60000));
+function end(){const total=ITEMS.length+FAST.length+QUIZ.length,pc=Math.round(good/total*100),ok=pc>=80,min=Math.max(1,Math.round((Date.now()-t0)/60000));
 const res=`Guardia RPBI | ${who.n} | ${who.a} | ${new Date().toLocaleString("es-MX")} | ${good}/${total} (${pc}%) | ${ok?"APROBADO":"NO APROBADO"} | ${min} min`;
 show(`<h1>${ok?"🏅 Aprobado":"🔁 Hay que repasar"}</h1><p><b>${esc(who.n)}</b> · ${esc(who.a)}</p><p class="big">${pc}%</p><p>${good} de ${total} aciertos. Mínimo para aprobar: 80 %.</p>${errs.length?"<p><b>Repasa:</b><br>• "+errs.join("<br>• ")+"</p>":""}<button class="go" id="c">Copiar mi resultado</button><button class="go" id="n">Jugar de nuevo</button>`);
 $("c").onclick=()=>{const fail=()=>{$("c").outerHTML=`<input readonly value="${esc(res)}">`};navigator.clipboard?navigator.clipboard.writeText(res).then(()=>$("c").textContent="Copiado ✔",fail):fail()};$("n").onclick=start}
