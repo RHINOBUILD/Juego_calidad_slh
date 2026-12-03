@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Guardia RPBI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#071a33;color:#eef7ff;font-family:system-ui,sans-serif;height:100vh;height:100dvh;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#v{position:fixed;inset:0;width:100%;height:100%}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:8px;padding:8px 10px;background:#0a2342dd;border-bottom:3px solid #6ec6ff;font-size:14px}
+#map{position:fixed;top:48px;right:8px;background:#0a2342cc;border:1px solid #6ec6ff;border-radius:6px}
+.pad{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+#pl{left:12px}#pr{right:12px}
+.pad button{width:62px;height:62px;border-radius:50%;border:2px solid #6ec6ff;background:#0a2342cc;color:#fff;font-size:24px}
+#act{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;padding:14px 26px;border:0;border-radius:30px;background:#6ec6ff;color:#071a33;font-weight:700;font-size:17px;display:none;white-space:nowrap}
+#ov{position:fixed;inset:0;background:#071a33ee;display:flex;overflow:auto;padding:16px;touch-action:pan-y;z-index:5}
+#card{margin:auto;max-width:520px;width:100%;background:#0a2342;border:2px solid #6ec6ff;border-radius:16px;padding:20px;line-height:1.45}
+h1,h2{color:#6ec6ff;margin-bottom:10px}p{margin:8px 0}
+.big{font-size:56px;text-align:center}
+.op{display:block;width:100%;text-align:left;margin:7px 0;padding:12px;border-radius:10px;border:2px solid #31598a;background:#10305a;color:#fff;font-size:15px}
+.go{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:10px;background:#6ec6ff;color:#071a33;font-weight:700;font-size:16px}
+input{width:100%;padding:12px;margin:5px 0;border-radius:8px;border:1px solid #6ec6ff;font-size:16px;user-select:text;-webkit-user-select:text}
+.ok{color:#7ee2a0}.no{color:#ff9a9a}
+</style></head><body>
+<canvas id="v"></canvas>
+<div id="hud"><span id="room"></span><span id="st"></span></div>
+<canvas id="map"></canvas>
+<div class="pad" id="pl"><button data-k="l" aria-label="Girar izquierda">⟲</button><button data-k="r" aria-label="Girar derecha">⟳</button></div>
+<div class="pad" id="pr"><button data-k="b" aria-label="Retroceder">▼</button><button data-k="f" aria-label="Avanzar">▲</button></div>
+<button id="act">🔍 Examinar</button>
+<div id="ov"><div id="card"></div></div>
+<script>
+const M=[
+"111111111222222222",
+"100000001200000002",
+"100000001200000002",
+"100000000000000002",
+"100000001200000002",
+"111101111222202222",
+"500000000000000005",
+"500000000000000005",
+"333303333444404444",
+"300000003400000004",
+"300000000000000004",
+"300000003400000004",
+"300000003400000004",
+"333333333444444444"];
+const COL={1:[70,140,210],2:[60,160,150],3:[120,110,190],4:[40,90,150],5:[150,180,205]};
+const roomName=(x,y)=>y<5.5?(x<9?"Urgencias":"Quirófano"):y<8.5?"Pasillo":x<9?"Laboratorio":"Hospitalización";
+const OPC=["🔴 Bolsa roja","🟡 Bolsa amarilla","🔴 Recipiente hermético rojo","🟡 Recipiente hermético amarillo","📍 Contenedor rígido rojo (punzocortantes)","⚫ No es RPBI"];
+const ITEMS=[
+[2,2,"💉","Aguja hipodérmica usada en un paciente",4,"Los punzocortantes que tuvieron contacto con personas o sus muestras van en contenedor rígido de polipropileno rojo."],
+[6.5,1.8,"🩹","Gasas empapadas de sangre, goteando",0,"Residuo no anatómico sólido: material empapado, saturado o goteando sangre va en bolsa roja."],
+[2.5,4,"📄","Envoltura de papel limpia de material estéril",5,"No tuvo contacto con sangre ni fluidos. Meterla en bolsa roja encarece el manejo y es mala segregación."],
+[11,1.8,"🫀","Tejido extirpado en cirugía, sin formol",1,"Patológico sólido: bolsa amarilla."],
+[15.8,2,"🔪","Hoja de bisturí usada",4,"Es punzocortante: contenedor rígido rojo, nunca en bolsa."],
+[13.5,4,"🧪","Pieza anatómica conservada en formol",5,"La norma excluye de RPBI los tejidos en formol. No va a la basura común: se maneja como residuo químico según el procedimiento interno."],
+[2,10,"🧫","Caja de Petri con cultivo de un agente infeccioso",0,"Cultivos y cepas sólidos: bolsa roja."],
+[6.5,11.8,"🩸","Sangre líquida que se va a desechar",2,"Sangre líquida: recipiente hermético rojo."],
+[2.5,12,"🫙","Muestra líquida de biopsia para desecho (patológico líquido)",3,"Patológico en estado líquido: recipiente hermético amarillo."],
+[11,10,"🚽","Orina de un paciente, sin otro criterio de riesgo",5,"La orina y las excretas no se clasifican como patológicos RPBI. Se desechan por la vía sanitaria que marque el procedimiento."],
+[15.8,12,"😷","Material goteando secreciones de paciente con sospecha de tuberculosis",0,"No anatómico: con sospecha o diagnóstico de tuberculosis va en bolsa roja."],
+[12,12,"🧴","Líquido pleural que se va a desechar (no anatómico líquido)",2,"No anatómico líquido: recipiente hermético rojo."]
+].map(a=>({x:a[0]+.0,y:a[1]+.0,i:a[2],n:a[3],c:a[4],e:a[5],done:false}));
+const QUIZ=[
+["¿Hasta qué capacidad se llenan las bolsas y contenedores?",["50 %","80 %","100 %"],1,"Se llenan al 80 %, se cierran y no se abren ni se vacían."],
+["El contenedor de punzocortantes ya llegó a su línea de llenado. ¿Qué haces?",["Empujo las agujas para que quepan más","Lo vacío en una bolsa roja","Lo cierro y lo sustituyo"],2,"Nunca se compacta, abre ni vacía."],
+["Para un hospital de nivel III (más de 60 camas), ¿cuál es el máximo de almacenamiento temporal?",["7 días","15 días","30 días"],0,"Nivel I: 30 días. Nivel II: 15 días. Nivel III: 7 días."],
+["¿A qué temperatura máxima se conservan los residuos patológicos?",["4 °C","12 °C","Temperatura ambiente"],0,"Los patológicos se conservan a no más de 4 °C."],
+["Te pinchas con una aguja usada. ¿Qué haces primero?",["Termino mi turno y luego aviso","Lavo con agua y jabón y reporto de inmediato","Aprieto fuerte y aplico cloro"],1,"Lava, no exprimas ni uses cloro, y reporta de inmediato para valoración y profilaxis según el protocolo del hospital."]];
+const $=id=>document.getElementById(id);
+const cv=$("v"),g=cv.getContext("2d"),mp=$("map"),mg=mp.getContext("2d");
+let P,keys={},paused=true,near=null,good=0,errs=[],who={},t0,last=0;
+function resize(){cv.width=Math.min(innerWidth,800);cv.height=Math.round(cv.width*innerHeight/innerWidth);mp.width=108;mp.height=84}
+addEventListener("resize",resize);resize();
+const wall=(x,y)=>(M[y|0]||"")[x|0]!=="0";
+function move(d){const nx=P.x+Math.cos(P.a)*d,ny=P.y+Math.sin(P.a)*d;if(!wall(nx+Math.sign(nx-P.x)*.2,P.y))P.x=nx;if(!wall(P.x,ny+Math.sign(ny-P.y)*.2))P.y=ny}
+function ray(a){let d=0;const c=Math.cos(a),s=Math.sin(a);while(d<24){d+=.02;const x=P.x+c*d,y=P.y+s*d;if(wall(x,y))return[d,+M[y|0][x|0],x,y]}return[24,1,0,0]}
+function draw(){
+const W=cv.width,H=cv.height,F=W>H?1.15:.9,PL=W/2/Math.tan(F/2);
+g.fillStyle="#cfe6f7";g.fillRect(0,0,W,H/2);g.fillStyle="#33506f";g.fillRect(0,H/2,W,H/2);
+const z=[],step=3;
+for(let i=0;i<W;i+=step){const a=P.a+Math.atan((i-W/2)/PL),[d,t,x,y]=ray(a),pd=d*Math.cos(a-P.a);z.push(pd);
+const h=PL/pd,edge=(Math.abs(x-Math.round(x))<.03&&Math.abs(y-Math.round(y))<.03)?.6:1,s=Math.max(.3,1-pd/16)*edge;
+g.fillStyle=`rgb(${COL[t].map(v=>v*s|0)})`;g.fillRect(i,H/2-h/2,step,h);
+g.fillStyle=`rgba(10,35,66,${s})`;g.fillRect(i,H/2+h*.12,step,h*.07)}
+near=null;let nd=1.5;
+ITEMS.filter(o=>!o.done).map(o=>{const dx=o.x-P.x,dy=o.y-P.y;let r=Math.atan2(dy,dx)-P.a;r=Math.atan2(Math.sin(r),Math.cos(r));return{o,r,d:Math.hypot(dx,dy)}}).sort((a,b)=>b.d-a.d).forEach(({o,r,d})=>{
+if(Math.abs(r)>1.2)return;const pd=d*Math.cos(r),sx=W/2+Math.tan(r)*PL,sz=Math.min(PL/pd*.35,H*.4),y=H/2+PL/pd*.2;
+g.save();g.beginPath();let vis=false;for(let i=Math.max(0,(sx-sz)/step|0);i<Math.min(z.length,(sx+sz)/step+1);i++)if(z[i]>pd){g.rect(i*step,0,step,H);vis=true}
+if(vis){g.clip();g.fillStyle="rgba(110,198,255,.55)";g.beginPath();g.ellipse(sx,y+sz*.5,sz*.65,sz*.18,0,0,7);g.fill();
+g.font=`${sz}px sans-serif`;g.textAlign="center";g.textBaseline="middle";g.fillStyle="#fff";g.fillText(o.i,sx,y+Math.sin(performance.now()/300)*sz*.06);
+if(d<nd&&Math.abs(r)<.7){nd=d;near=o}}g.restore()});
+mg.clearRect(0,0,108,84);M.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=="0"){mg.fillStyle="#6ec6ff77";mg.fillRect(x*6,y*6,6,6)}}));
+ITEMS.forEach(o=>{if(!o.done){mg.fillStyle="#ffd5d5";mg.fillRect(o.x*6-2,o.y*6-2,4,4)}});
+mg.fillStyle="#fff";mg.beginPath();mg.arc(P.x*6,P.y*6,3,0,7);mg.fill();mg.strokeStyle="#fff";mg.beginPath();mg.moveTo(P.x*6,P.y*6);mg.lineTo(P.x*6+Math.cos(P.a)*8,P.y*6+Math.sin(P.a)*8);mg.stroke();
+$("room").textContent="📍 "+roomName(P.x,P.y);$("st").textContent=`Residuos ${ITEMS.filter(o=>o.done).length}/${ITEMS.length} · Aciertos ${good}`;
+$("act").style.display=near&&!paused?"block":"none";
+}
+function loop(t){const dt=Math.min((t-last)/1000,.05);last=t;
+if(!paused&&P){if(keys.l)P.a-=1.9*dt;if(keys.r)P.a+=1.9*dt;if(keys.f)move(2.4*dt);if(keys.b)move(-2.4*dt)}
+if(P)draw();requestAnimationFrame(loop)}
+function show(html){paused=true;keys={};$("card").innerHTML=html;$("ov").style.display="flex";$("ov").scrollTop=0;$("act").style.display="none"}
+function hide(){$("ov").style.display="none";paused=false}
+function ask(icon,title,opts,correct,expl,after){
+show(`<div class="big">${icon}</div><h2>${title}</h2>`+opts.map((o,i)=>`<button class="op" data-i="${i}">${o}</button>`).join(""));
+document.querySelectorAll(".op").forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===correct;if(ok)good++;else errs.push(title);
+show(`<h2 class="${ok?"ok":"no"}">${ok?"✅ Correcto":"❌ Incorrecto"}</h2>${ok?"":`<p>Respuesta correcta: <b>${opts[correct]}</b></p>`}<p>${expl}</p><button class="go" id="n">Continuar</button>`);$("n").onclick=after})}
+function examine(){const o=near;if(!o||paused)return;ask(o.i,o.n,OPC,o.c,o.e,()=>{o.done=true;if(ITEMS.every(i=>i.done))show(`<h2>🏁 Hospital despejado</h2><p>Última etapa: ${QUIZ.length} preguntas sobre manejo seguro.</p><button class="go" id="n">Empezar</button>`),$("n").onclick=()=>quiz(0);else hide()})}
+function quiz(i){if(i>=QUIZ.length)return end();const q=QUIZ[i];ask("📋",q[0],q[1],q[2],q[3],()=>quiz(i+1))}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function end(){const total=ITEMS.length+QUIZ.length,pc=Math.round(good/total*100),ok=pc>=80,min=Math.max(1,Math.round((Date.now()-t0)/60000));
+const res=`Guardia RPBI | ${who.n} | ${who.a} | ${new Date().toLocaleString("es-MX")} | ${good}/${total} (${pc}%) | ${ok?"APROBADO":"NO APROBADO"} | ${min} min`;
+show(`<h1>${ok?"🏅 Aprobado":"🔁 Hay que repasar"}</h1><p><b>${esc(who.n)}</b> · ${esc(who.a)}</p><p class="big">${pc}%</p><p>${good} de ${total} aciertos. Mínimo para aprobar: 80 %.</p>${errs.length?"<p><b>Repasa:</b><br>• "+errs.join("<br>• ")+"</p>":""}<button class="go" id="c">Copiar mi resultado</button><button class="go" id="n">Jugar de nuevo</button>`);
+$("c").onclick=()=>{const fail=()=>{$("c").outerHTML=`<input readonly value="${esc(res)}">`};navigator.clipboard?navigator.clipboard.writeText(res).then(()=>$("c").textContent="Copiado ✔",fail):fail()};$("n").onclick=start}
+function start(){show(`<h1>🏥 Guardia RPBI</h1><p><b>Saint Luke's · Seguridad e Higiene</b></p><p>Recorre Urgencias, Quirófano, Laboratorio y Hospitalización. Acércate a cada residuo, examínalo y decide dónde va (NOM-087).</p><p>Muévete con los botones o con WASD / flechas. Desliza la pantalla para mirar. Tecla E para examinar.</p><input id="nm" placeholder="Nombre completo" maxlength="80"><input id="ar" placeholder="Área o puesto" maxlength="60"><button class="go" id="n">Iniciar guardia</button>`);
+$("n").onclick=()=>{const n=$("nm").value.trim(),a=$("ar").value.trim();if(!n||!a){$("n").textContent="Escribe tu nombre y área";return}who={n,a};P={x:9,y:7,a:Math.PI};good=0;errs=[];ITEMS.forEach(o=>o.done=false);t0=Date.now();hide()}}
+document.querySelectorAll(".pad button").forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=false});
+let dx=null;cv.onpointerdown=e=>{dx=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(dx!==null&&!paused){P.a+=(e.clientX-dx)*.006;dx=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>dx=null;
+const KM={w:"f",s:"b",a:"l",d:"r",arrowup:"f",arrowdown:"b",arrowleft:"l",arrowright:"r"};
+addEventListener("keydown",e=>{if(paused)return;const k=e.key.toLowerCase();if(KM[k])keys[KM[k]]=true;if(k==="e")examine()});
+addEventListener("keyup",e=>{const k=KM[e.key.toLowerCase()];if(k)keys[k]=false});
+$("act").onclick=examine;
+P={x:9,y:7,a:Math.PI};start();requestAnimationFrame(loop);
+</script></body></html>
