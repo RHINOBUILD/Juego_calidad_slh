@@ -4,3 +4,4 @@ Guardia en primera persona - creditos
 - Personas, ropa, cabello y pieles: MakeHuman (makehumancommunity.org), recursos CC0 1.0, adaptados.
 - Procedimientos: infografias de codigos de Saint Luke's Hospitals y FMS.8 Manejo de Emergencias Externas.
 - La iluminacion (m/luz.jpg) esta calculada para la geometria actual del hospital; si se mueven muros o muebles hay que recalcularla.
+- Logotipos de Saint Luke's Hospitals y Baywatch Beach Patrol, y diseno de vehiculos: referencias proporcionadas por Capital Humano.
