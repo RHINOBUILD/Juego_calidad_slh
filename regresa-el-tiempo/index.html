@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Regresa el tiempo</title>
+<meta name="claude:search" content="Videojuego educativo en español de historias interactivas para personal de hospital. Se ve una historia que termina mal, se rebobina y se elige en qué momento intervenir; el final cambia a cuasifalla, evento adverso o evento centinela. Capacitación en seguridad del paciente con personajes ilustrados, línea de tiempo y estrellas, en azul marino y azul cielo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{--navy:#0b2a5b;--deep:#071d42;--sky:#55b9ee;--pale:#d8f0fd;--ink:#0d2347;--c:#ffd23f;--a:#ff9345;--s:#e03a45}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:light;background:var(--navy);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,button,.num{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:0}
+p{margin:0}
+button{font-weight:700;font-size:19px;min-height:52px;border:0;border-radius:16px;padding:9px 18px;cursor:pointer;color:#fff;background:var(--navy);box-shadow:0 4px 0 #061a3b;touch-action:manipulation}
+button:active{transform:translateY(3px)}
+:focus-visible{outline:4px solid var(--sky);outline-offset:3px}
+[hidden]{display:none!important}
+.k-c{background:var(--c)!important;color:var(--ink)!important;box-shadow:0 4px 0 #c99a00}
+.k-a{background:var(--a)!important;color:#33150a!important;box-shadow:0 4px 0 #bd5a14}
+.k-s{background:var(--s)!important;color:#fff!important;box-shadow:0 4px 0 #8f1a25}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--deep);color:#fff;display:flex;gap:10px 16px;align-items:center;padding:8px 16px}
+header h1{font-size:23px;font-weight:800;margin-right:auto}
+header .num{font-size:20px;font-weight:700;white-space:nowrap;text-align:right}
+header small{font:700 13px Nunito,sans-serif;color:#b9e3fa;display:block}
+header button{background:#1c458a;min-width:48px;min-height:48px;padding:6px 10px;box-shadow:none;display:grid;place-items:center}
+</style>
+<header>
+  <h1 id="ttl">Regresa el tiempo</h1>
+  <div class="num" id="hud" hidden><small>Regresos</small><span id="rew"></span></div>
+  <button id="home" hidden aria-label="Volver a las historias"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></button>
+  <button id="snd" aria-label="Sonido" aria-pressed="true"></button>
+</header>
+
+<style>
+#menu{flex:1;overflow-y:auto;background:var(--navy)}
+#hero{background:var(--sky);text-align:center;padding:clamp(18px,3vh,34px) 20px 0;overflow:hidden}
+#hero h2{font-size:clamp(38px,8vw,52px);font-weight:800;color:var(--navy)}
+#hero p{max-width:33em;margin:6px auto 12px;font-weight:700;font-size:18px}
+#hero svg{display:block;width:min(720px,118%);margin:0 50%;transform:translateX(-50%);max-width:none}
+.hand{animation:back 7s linear infinite;transform-origin:360px 160px}.hand.h{animation-duration:42s}
+@keyframes back{to{transform:rotate(-360deg)}}
+#list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:22px max(16px,calc(50vw - 590px)) 14px}
+#list button{padding:0;overflow:hidden;background:#fff;color:var(--ink);text-align:left;display:flex;flex-direction:column;border-radius:20px}
+#list svg.sc{width:100%;display:block}
+#list span{padding:10px 14px 0;font-size:21px;font-weight:800}
+#list small{padding:2px 14px 6px;font:700 15px/1.3 Nunito,sans-serif;color:#3b5273}
+#list .st{padding:0 12px 12px;margin-top:auto}
+.st svg{width:26px;height:26px}
+#tot{color:#fff;padding:0 16px 24px;text-align:center;font-weight:700}#tot button{background:#1c458a;font-size:17px;margin:8px}
+@media(max-width:900px){#list{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:480px){#list span{font-size:18px;padding:8px 10px 0}#list small{display:none}#list .st{padding:2px 8px 8px}}
+</style>
+<main id="menu">
+  <section id="hero"><h2>Regresa el tiempo</h2><p>Mira la historia, rebobínala y elige cuándo intervenir. Una sola acción puede cambiar el final.</p><div id="clk"></div></section>
+  <div id="list"></div><div id="tot"></div>
+</main>
+
+<style>
+#play{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);grid-template-rows:1fr auto}
+#scr{position:relative;background:var(--deep);display:grid;place-items:center;overflow:hidden;padding:18px}
+#scr .fr{position:relative;width:100%;max-width:calc((100vh - 220px)*1.76);border-radius:20px;overflow:hidden;background:#fff}
+#scr .sc{display:block;width:100%}
+.sc text{font-family:"Baloo 2",sans-serif;font-weight:700}
+#hora{position:absolute;left:10px;bottom:8px;background:var(--navy);color:#fff;font:700 21px "Baloo 2",sans-serif;padding:2px 13px;border-radius:12px;font-variant-numeric:tabular-nums}
+.talk{animation:tk .38s 5 alternate ease-in-out}@keyframes tk{to{transform:translateY(-6px)}}
+.bub{animation:bb .35s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:50% 100%}@keyframes bb{from{transform:scale(0)}}
+.ring{animation:rg .16s 14 alternate;transform-box:fill-box;transform-origin:50% 50%}@keyframes rg{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.fr.end .sc{filter:saturate(.45) brightness(.86)}
+.fr.rw::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#ffffff40 0 3px,#0b2a5b30 3px 9px);animation:vh .12s infinite}
+@keyframes vh{50%{transform:translateY(5px)}}
+#rwi{position:absolute;inset:0;display:grid;place-items:center;z-index:2}#rwi svg{width:150px;fill:#fff;stroke:var(--navy);stroke-width:3;stroke-linejoin:round}
+#tl{grid-column:1;background:var(--deep);padding:0 18px 18px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+#tl::before{content:"";position:absolute;left:calc(10% + 14px);right:calc(10% + 14px);top:23px;height:6px;background:#2a4f8c}
+#tl button{background:none;box-shadow:none;padding:0 2px;font-size:15px;line-height:1.1;color:#cfe8f8;display:grid;justify-items:center;align-content:start;gap:4px;position:relative;opacity:1}
+#tl i{width:50px;height:50px;border-radius:50%;background:#1c458a;border:5px solid var(--deep);display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff;box-shadow:none!important}
+#tl i svg{width:28px;height:28px}
+#tl .cur i{background:var(--sky);color:var(--navy)}
+#tl .go i{background:#fff;color:var(--navy);animation:pu .7s infinite alternate}@keyframes pu{to{transform:scale(1.14)}}
+#tl button:disabled{cursor:default}
+#pan{grid-column:2;grid-row:1/3;background:#fff;overflow-y:auto;padding:24px 22px 28px;display:flex;flex-direction:column;gap:14px;justify-content:center;justify-content:safe center}
+#pan h2{font-size:28px;font-weight:800}
+#pan .tx{font-size:20px;line-height:1.4;font-weight:700}
+#pan button{width:100%}
+.op{display:grid;gap:11px}
+.op .o{background:var(--pale);color:var(--ink);box-shadow:0 4px 0 #9fd2ee;text-align:left;font-size:18px;line-height:1.2;padding:12px 15px}
+.op [class^=k-]{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px}.op svg{width:32px;height:32px}
+.fb{background:var(--pale);border-radius:16px;padding:13px 15px;display:grid;gap:6px}.fb h3{font-size:21px;font-weight:800}
+.mis{display:grid;gap:7px;font-weight:700;font-size:16px}.mis div{display:flex;gap:9px;align-items:center}.mis svg{width:28px;height:28px;flex:none}
+.alt{background:#fff!important;color:var(--navy)!important;box-shadow:inset 0 0 0 3px var(--navy)!important}
+@media(max-width:900px){
+#play{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+#scr{padding:0}#scr .fr{border-radius:0;max-width:calc(38vh*1.76)}
+#tl{padding:8px 6px 8px}#tl::before{top:27px;left:10%;right:10%}#tl i{width:42px;height:42px}#tl button{font-size:13px}
+#pan{grid-column:1;grid-row:3;padding:16px 18px 24px;justify-content:start;width:100%}#pan .tx{font-size:18px}#pan h2{font-size:24px}}
+@media(min-width:600px) and (max-width:900px){.op:has(.k-c){grid-template-columns:repeat(3,minmax(0,1fr))}#pan{gap:10px}}
+</style>
+<main id="play" hidden>
+  <section id="scr"><div class="fr"><div id="sv"></div><div id="hora"></div><div id="rwi" hidden><svg viewBox="0 0 80 50"><path d="M38 4v42L6 25zM74 4v42L42 25z"/></svg></div></div></section>
+  <nav id="tl" aria-label="Línea de tiempo"></nav>
+  <section id="pan" aria-live="polite"></section>
+</main>
+
+<script>
+{
+const N='#0b2a5b';
+const I={
+c:`<path d="M30 4 54 13v17c0 14-10 23-24 28C16 53 6 44 6 30V13z" fill="${N}"/><path d="m18 30 9 9 16-18" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+a:`<g transform="rotate(-40 30 30)"><rect x="1" y="18" width="58" height="24" rx="12" fill="#ffe2c4" stroke="${N}" stroke-width="4"/><rect x="20" y="18" width="20" height="24" fill="#fff" stroke="${N}" stroke-width="4"/></g>`,
+s:`<path d="M12 46V32a18 18 0 0 1 36 0v14z" fill="#fff"/><rect x="6" y="44" width="48" height="11" rx="4" fill="${N}"/><path d="M30 2v7M8 9l5 6M52 9l-5 6" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M30 24v16" stroke="#e03a45" stroke-width="6" stroke-linecap="round"/>`,
+pill:`<rect x="13" y="16" width="34" height="42" rx="7" fill="#f28a3c"/><rect x="10" y="5" width="40" height="13" rx="4" fill="${N}"/><rect x="13" y="28" width="34" height="19" fill="#fff"/><path d="M30 31v13M23.500 37.500h13" stroke="#e03a45" stroke-width="5"/>`,
+band:`<rect x="2" y="20" width="56" height="21" rx="10" fill="#55b9ee"/><rect x="15" y="16" width="30" height="29" rx="4" fill="#fff" stroke="${N}" stroke-width="3"/><path d="M20 24h20M20 31h20M20 38h12" stroke="${N}" stroke-width="3"/>`,
+knee:`<path d="M14 2h22c2 14 0 20 8 27-6 8-7 18-6 29H18c0-14-1-20-4-28 2-8 1-18 0-28z" fill="#e8ab7c"/><path d="m22 20 16 16m0-16L22 36" stroke="#e03a45" stroke-width="6" stroke-linecap="round"/>`,
+tray:`<rect x="2" y="40" width="56" height="9" rx="4" fill="${N}"/><ellipse cx="26" cy="38" rx="19" ry="7" fill="#fff" stroke="${N}" stroke-width="2"/><circle cx="21" cy="29" r="8" fill="#8a4f24"/><circle cx="32" cy="31" r="7" fill="#b06a34"/><path d="M45 38V20h10l-2 18z" fill="#55b9ee"/>`,
+wet:`<path d="M30 4 50 54H10z" fill="#ffd23f" stroke="${N}" stroke-width="4" stroke-linejoin="round"/><path d="M30 24v13" stroke="${N}" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="46" r="3.500" fill="${N}"/>`,
+tube:`<path d="M20 8h20v38a10 10 0 0 1-20 0z" fill="#fff" stroke="${N}" stroke-width="3"/><path d="M21.500 26h17v20a8.500 8.500 0 0 1-17 0z" fill="#d52f3d"/><rect x="16" y="3" width="28" height="10" rx="3" fill="#7b4bb3"/>`,
+rail:`<path d="M4 10v46M56 26v30" stroke="${N}" stroke-width="6" stroke-linecap="round"/><rect x="4" y="38" width="52" height="10" fill="#55b9ee"/><rect x="8" y="28" width="16" height="10" rx="4" fill="#fff" stroke="${N}" stroke-width="2"/><path d="M28 18h24M28 18v18M36 18v18M44 18v18M52 18v18" stroke="#e03a45" stroke-width="4"/>`,
+tank:`<rect x="17" y="16" width="26" height="42" rx="11" fill="#2f9e6d"/><rect x="24" y="4" width="12" height="13" fill="${N}"/><circle cx="46" cy="12" r="10" fill="#fff" stroke="${N}" stroke-width="3"/><path d="m46 12-6 4" stroke="#e03a45" stroke-width="3"/><text x="30" y="42" font-size="15" fill="#fff" text-anchor="middle">O2</text>`,
+fall:`<circle cx="16" cy="18" r="9" fill="#e8ab7c"/><path d="m20 27 16 9 16-10M36 36l-10 12M36 36l16 10" stroke="${N}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M4 56h52" stroke="#55b9ee" stroke-width="5" stroke-linecap="round"/>`,
+syr:`<g transform="rotate(45 30 30)"><rect x="22" y="12" width="16" height="30" rx="2" fill="#fff" stroke="${N}" stroke-width="3"/><rect x="23.500" y="26" width="13" height="14.500" fill="#55b9ee"/><path d="M30 42v18M30 12V2M22 2h16" stroke="${N}" stroke-width="4"/></g>`,
+bolt:`<path d="M34 2 10 34h17l-5 24 27-34H31z" fill="#ffd23f" stroke="${N}" stroke-width="4" stroke-linejoin="round"/>`,
+clock:`<circle cx="30" cy="30" r="25" fill="#fff" stroke="${N}" stroke-width="5"/><path d="M30 14v17l11 8" stroke="#e03a45" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+chair:`<circle cx="25" cy="42" r="15" fill="none" stroke="${N}" stroke-width="5"/><circle cx="49" cy="53" r="5" fill="${N}"/><path d="M10 6h7v26h26l5 20" fill="none" stroke="${N}" stroke-width="5" stroke-linejoin="round"/><path d="M20 28h22" stroke="#55b9ee" stroke-width="9"/>`,
+blood:`<path d="M16 8h28v30a14 14 0 0 1-28 0z" fill="#d52f3d"/><path d="M22 8V3h16v5M30 52v8" stroke="${N}" stroke-width="4" fill="none"/><rect x="21" y="17" width="18" height="17" rx="3" fill="#fff"/><text x="30" y="31" font-size="14" font-weight="800" fill="#d52f3d" text-anchor="middle">A?</text>`,
+phone:`<path d="M8 14C20 2 40 2 52 14l-7 9-10-5H25l-10 5z" fill="#e03a45"/><path d="M16 26h28l8 28H8z" fill="${N}"/><circle cx="30" cy="40" r="8" fill="#d8f0fd"/>`,
+hand:`<path d="M14 34V18a4 4 0 0 1 8 0V8a4 4 0 0 1 8 0v-1a4 4 0 0 1 8 0v7a4 4 0 0 1 8 0v24c0 12-7 19-17 19S14 50 6 38c-2-5 4-7 8-4z" fill="#e8ab7c" stroke="${N}" stroke-width="3"/><circle cx="48" cy="44" r="8" fill="#fff" stroke="#55b9ee" stroke-width="3"/><circle cx="38" cy="50" r="5" fill="#fff" stroke="#55b9ee" stroke-width="3"/>`,
+star:`<path d="m30 3 8 18 20 2-15 13 5 20-18-11-18 11 5-20L2 23l20-2z" fill="currentColor" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`
+};
+I.play='<path d="M14 6v48l40-24z" fill="#fff"/>';
+const ic=k=>`<svg viewBox="0 0 60 60" aria-hidden="true">${I[k]}</svg>`;
+/* ---------- personajes ---------- */
+const Q={ // elenco
+ rec:{b:N,h:'#5b2f17',bun:1},enf:{b:'#2f93cc',h:'#1d1310',bun:1,cap:'#fff'},enf2:{b:'#2f93cc',k:'#b9764a',h:'#1d1310'},
+ med:{b:N,coat:1,k:'#c98555',h:'#2b1a12'},doc:{b:'#e4574f',coat:1,k:'#b9764a',h:'#1d1310',bun:1},qui:{b:'#7b4bb3',coat:1,h:'#1d1310'},
+ cam:{b:'#1f8f86',k:'#b9764a',h:'#1d1310'},lim:{b:'#2f9e6d',k:'#c98555',h:'#3a2418',cap:'#2f9e6d'},fam:{b:'#e4874f',k:'#d99a6c',h:'#3a2418',bun:1},
+ ramon:{b:'#c9a24b',k:'#c98555',h:'#8a8a8a'},elena:{b:'#a9d8f2',k:'#e8ab7c',h:'#c9c9cf',bun:1},maria:{b:'#e58bb0',k:'#d99a6c',h:'#2b1a12',bun:1},luis:{b:'#a9d8f2',k:'#b9764a',h:'#1d1310'}};
+const cara=(m,r=1)=>m==='zz'?`<path d="M-13-80q4 4 8 0M5-80q4 4 8 0" stroke="${N}" stroke-width="2.600" fill="none"/><path d="M-5-69h10" stroke="${N}" stroke-width="2.500"/>`:
+ `<circle cx="-9" cy="-80" r="3.400" fill="${N}"/><circle cx="9" cy="-80" r="3.400" fill="${N}"/>`+(m==='mal'?`<path d="M-15-88l9-3M15-88l-9-3M-6-66q6-6 12 0" stroke="${N}" stroke-width="2.600" fill="none" stroke-linecap="round"/>`:`<path d="M-6-71q6 5 12 0" stroke="${N}" stroke-width="2.500" fill="none" stroke-linecap="round"/>`);
+const per=(x,q,{m,t,y=292,s=1.5,rash}={})=>{const{k='#e8ab7c',h,b,bun,coat,cap}=Q[q],o=coat?'#fff':b;return`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="1" rx="25" ry="5" fill="${N}" opacity=".18"/><path d="M-14-24h12v20h-12zM2-24h12v20H2z" fill="${coat?N:b}"/><path d="M-17-3q0-5 5-5h10v8h-15zM2-8h10q5 0 5 5v3H2z" fill="#fff" stroke="${N}" stroke-width="1"/><g class="${t?'talk':''}">${bun?`<circle cy="-111" r="10" fill="${h}"/>`:''}<path d="M-19-60q19-9 38 0l3 41h-44z" fill="${o}"/>${coat?`<path d="M-7-63h14L2-20h-4z" fill="${b}"/>`:`<path d="M-7-63 0-52l7-11z" fill="${k}"/>`}<path d="M9-62q12 3 13 43H9z" fill="${N}" opacity=".12"/><path d="m-19-56-8 24M19-56l8 24" stroke="${o}" stroke-width="10" stroke-linecap="round"/><circle cx="-28" cy="-28" r="6" fill="${k}"/><circle cx="28" cy="-28" r="6" fill="${k}"/><circle cy="-84" r="24" fill="${k}"/><path d="M-25-83c-3-32 53-34 50 0-7-3-9-12-12-14-10 7-24 7-32 4-2 3-3 7-6 10z" fill="${h}"/>${cap?`<path d="M-24-92q24-30 48 0-24-9-48 0z" fill="${cap}" stroke="${N}" stroke-width="1"/>`:''}${rash?'<g fill="#e03a45" opacity=".75"><circle cx="-15" cy="-72" r="3"/><circle cx="16" cy="-73" r="3"/><circle cx="-4" cy="-92" r="2.500"/><circle cx="4" cy="-63" r="2.500"/></g>':''}${cara(m)}</g></g>`};
+/* cama con paciente; q nulo = cama vacía */
+const cama=(x,q,{m,rail,rash,venda}={})=>{const c=q&&Q[q];return`<g transform="translate(${x} 292) scale(1.75)"><path d="M6-74V0M144-48V0" stroke="${N}" stroke-width="7" stroke-linecap="round"/><rect x="4" y="-32" width="142" height="13" rx="4" fill="#8fb8d6"/><rect x="8" y="-44" width="136" height="14" rx="6" fill="#fff"/><rect x="10" y="-62" width="38" height="20" rx="8" fill="#fff" stroke="#b9dcf0" stroke-width="2"/>${c?`<g transform="translate(36 -4) scale(.8)">${c.bun?`<circle cx="-14" cy="-104" r="8" fill="${c.h}"/>`:''}<circle cy="-80" r="22" fill="${c.k}"/><path d="M-23-79c-3-31 49-32 46-2-7-3-8-10-11-12-9 6-22 6-29 4-2 3-3 6-6 10z" fill="${c.h}"/><g transform="translate(2 3)">${rash?'<g fill="#e03a45" opacity=".75"><circle cx="-13" cy="-70" r="3"/><circle cx="14" cy="-72" r="3"/></g>':''}${cara(m)}</g>${venda?'<path d="M-22-90q22-12 44 0l-1 9q-21-11-42 0z" fill="#fff" stroke="#b9dcf0" stroke-width="2"/>':''}</g><path d="M42-44q6-14 30-12l62 5q10 2 10 14z" fill="#55b9ee"/><path d="M42-44q3-5 9-9l92 8 1 8z" fill="#2f93cc"/>`:`<path d="M66-44h78v8H60z" fill="#55b9ee"/>`}${rail?`<path d="M62-58h62M62-58v26M82-58v26M103-58v26M124-58v26" stroke="${N}" stroke-width="5" stroke-linecap="round"/>`:`<path d="M62-16h62M62-16v-12M82-16v-12M103-16v-12M124-16v-12" stroke="#e03a45" stroke-width="4" stroke-linecap="round" opacity="${rail===0?1:0}"/>`}</g>`};
+const piso=(x,q,m)=>`<g transform="translate(${x} 284) rotate(-90)">${per(0,q,{m,y:0,s:1.35})}</g>`;
+const bub=(x,l,to=0,w)=>{l=[].concat(l);w=w||Math.max(...l.map(s=>s.length))*10.5+34;const h=l.length*25+18;x=Math.min(Math.max(x,w/2+8),592-w/2);return`<g class="bub"><path d="M${x+to-9} ${h+10}l${to>0?16:-2} 24 ${to>0?6:22} -26z" fill="#fff"/><rect x="${x-w/2}" y="14" width="${w}" height="${h}" rx="16" fill="#fff"/>${l.map((s,i)=>`<text x="${x}" y="${41+i*25}" font-size="21" fill="${N}" text-anchor="middle">${s}</text>`).join('')}</g>`};
+const D=(k,x,y,s=1,c='')=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="${c}">${I[k]}</g></g>`;
+const chk=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="26" fill="#fff"/><path d="m-12 0 9 10L13-9" fill="none" stroke="#0f9a66" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const charco=x=>`<path d="M${x} 306q10-16 50-13t70 2q38 4 22 15-60 14-116 6-30-2-26-10z" fill="#7fd0f3"/><path d="M${x+34} 303q26-5 50 0" stroke="#fff" stroke-width="3" fill="none"/>`;
+const vent=x=>`<rect x="${x}" y="58" width="112" height="86" rx="8" fill="#fff"/><path d="M${x+8} 66h96v70h-96z" fill="#7fcdf4"/><path d="M${x+8} 112q48-20 96 0v24h-96z" fill="#2f93cc"/>`;
+const BG={
+ rec:`<rect width="600" height="340" fill="#fdf0c8"/><path d="M0 286h600v54H0z" fill="#f0d79a"/><rect x="60" y="66" width="150" height="46" rx="10" fill="${N}"/><text x="135" y="98" font-size="26" fill="#fff" text-anchor="middle">Admisión</text><path d="M560 292q-36-60-8-124 36 54 8 124zM560 292q-6-56 24-80 4 56-24 80z" fill="#2f9e6d"/><rect x="538" y="262" width="44" height="34" rx="5" fill="#e4874f"/>`,
+ urg:`<rect width="600" height="340" fill="#fbdcd6"/><path d="M0 286h600v54H0z" fill="#efb9af"/><rect x="24" y="56" width="98" height="70" rx="9" fill="${N}"/><path d="M34 94h20l9-20 13 38 9-18h28" fill="none" stroke="#6be3a8" stroke-width="5"/><path d="M73 126v166" stroke="${N}" stroke-width="7"/>`,
+ hos:`<rect width="600" height="340" fill="#cfe8fa"/><path d="M0 286h600v54H0z" fill="#a5cfea"/>${vent(300)}<path d="M52 96v196M36 96h32" stroke="${N}" stroke-width="6"/><path d="M37 98h26v40a13 13 0 0 1-26 0z" fill="#fff" stroke="${N}" stroke-width="3"/>`,
+ lab:`<rect width="600" height="340" fill="#e6ddf6"/><path d="M0 286h600v54H0z" fill="#c9b9e6"/><rect x="40" y="96" width="190" height="11" fill="${N}"/>${[56,92,128,164].map((x,i)=>`<path d="M${x} 56h22v40h-22z" fill="${['#d52f3d','#55b9ee','#ffd23f','#7b4bb3'][i]}"/>`).join('')}<path d="M400 70h150v222H400z" fill="#fff"/><path d="M400 180h150M536 110v40M536 200v40" stroke="${N}" stroke-width="5"/><text x="468" y="112" font-size="22" fill="${N}" text-anchor="middle">Banco</text><text x="468" y="138" font-size="22" fill="${N}" text-anchor="middle">de sangre</text>`,
+ pas:`<rect width="600" height="340" fill="#d5f2ec"/><path d="M0 286h600v54H0z" fill="#a3d8cd"/><path d="M60 78h130v210H60zM420 78h130v210H420z" fill="#fff"/><path d="M174 182v24M436 182v24" stroke="${N}" stroke-width="7" stroke-linecap="round"/><path d="M0 206h52M198 206h214M558 206h42" stroke="#2f93cc" stroke-width="10"/>`};
+const mos=`<path d="M36 214h190v78H36z" fill="#fff"/><path d="M28 202h206v17H28z" fill="#55b9ee"/>`;
+const luz=(x)=>`<g class="ring"><circle cx="${x}" cy="66" r="24" fill="#e03a45"/><path d="M${x-10} 73q0-18 10-18t10 18zM${x-14} 74h28" fill="#fff" stroke="#fff" stroke-width="3"/></g>`;
+const sc=(bg,e)=>`<svg class="sc" viewBox="0 0 600 340" aria-hidden="true">${BG[bg]}${e}</svg>`;
+
+/* ================= HISTORIAS (contenido editable) =================
+ b: momentos [hora, título corto, escena, texto]
+ m: opciones de cada momento. r: c = cuasifalla, a = evento adverso, s = no cambia el final
+ fin.c y fin.a: escena del final alterno */
+const H=[
+{n:'La alergia de Ramón',d:'Urgencias, un antibiótico y un dato que faltó',
+ b:[
+ ['09:10','Registro',sc('rec',per(130,'rec')+mos+D('phone',160,152,.9,'ring')+per(400,'ramon',{t:1})+bub(400,['Soy alérgico a','la penicilina'])),'Ramón avisa de su alergia. En ese instante suena el teléfono y el dato no queda anotado.'],
+ ['09:40','Indicación',sc('urg',cama(150,'ramon')+per(480,'med',{t:1})+bub(440,['Penicilina,','por favor'],20)),'El médico revisa el expediente. No dice nada de alergias, así que indica penicilina.'],
+ ['09:55','Preparación',sc('urg',cama(150,'ramon')+per(480,'enf',{t:1})+D('syr',410,170,1)+bub(430,'¡Hay ocho en espera!',20)),'La enfermera prepara la jeringa. Con la prisa, no le pregunta a Ramón si es alérgico.'],
+ ['10:02','Aplicación',sc('urg',cama(150,'ramon',{m:'mal',rash:1,})+per(500,'enf')+bub(220,['Me pica','la garganta'])),'Ya le aplicó el medicamento. Ramón tiene comezón. Ella piensa que son nervios y se retira.'],
+ ['10:15','Final',sc('urg',cama(150,'ramon',{m:'zz',rash:1})+per(440,'med',{m:'mal'})+per(535,'enf',{m:'mal'})),'Ramón deja de respirar. Lo reaniman, pero queda con daño cerebral permanente.']],
+ m:[
+ [['Anotar la alergia y ponerle la pulsera de alerta','c','El dato se había quedado fuera, pero se corrigió. Al ver la pulsera, el médico eligió otro antibiótico.'],['Pedirle que se lo diga después al médico','s','A Ramón se le olvidó con el dolor. Un dato de seguridad se anota al momento.'],['Contestar rápido el teléfono y seguir','s','La interrupción fue justo lo que borró el dato.']],
+ [['Preguntarle a Ramón por sus alergias','c','Ramón lo dijo y la indicación se cambió a tiempo. Un expediente vacío no significa que no haya alergias.'],['Confiar en que el expediente está completo','s','El expediente estaba incompleto desde el registro.'],['Pedir que lo apliquen más despacio','s','Despacio o rápido, la alergia es la misma.']],
+ [['Detenerse y verificar alergias con el paciente','c','Era la última barrera y funcionó. La jeringa nunca llegó a Ramón.'],['Apurarse para atender a los demás','s','La prisa se saltó la última barrera.'],['Revisar solo que la dosis sea correcta','s','La dosis estaba bien. El medicamento era el problema.']],
+ [['Suspender, pedir ayuda y tratar la reacción ya','a','Actuó de inmediato. Ramón tuvo ronchas e hinchazón, y se quedó una noche en observación. Se recuperó.'],['Darle agua y regresar en 15 minutos','s','Una reacción alérgica puede avanzar en minutos.'],['Decirle que respire y se calme','s','No eran nervios. Todo síntoma nuevo tras un medicamento se revisa.']]],
+ fin:{c:n=>sc('urg',cama(150,'ramon')+per(480,['rec','med','enf'][n])+D(n?'syr':'band',330,120,1.2)+chk(410,120)),a:sc('urg',cama(150,'ramon',{m:'mal',rash:1})+per(440,'med')+per(535,'enf'))},
+ l:'Preguntar por alergias toma cinco segundos, y lo puede hacer cualquiera que atienda al paciente.'},
+{n:'El timbre de Elena',d:'Una caída que varias personas pudieron evitar',
+ b:[
+ ['21:00','Traslado',sc('hos',cama(110,'elena',{rail:0})+per(480,'cam',{t:1})+bub(450,['¡Que descanse,','doña Elena!'],10)),'El camillero deja a Elena en su cama. El barandal queda abajo y el timbre, fuera de su alcance.'],
+ ['21:30','Limpieza',sc('hos',cama(60,'elena',{rail:0})+charco(340)+per(500,'lim')+`<path d="M452 176 420 300" stroke="#8a4f24" stroke-width="7"/><path d="M400 296h44l6 14h-56z" fill="#fff"/>`),'Limpieza trapea junto a la cama. Lo llaman de otro cuarto y se va sin secar ni poner la señal.'],
+ ['21:45','Timbre',sc('pas',luz(120)+per(270,'rec')+per(370,'enf2',{t:1})+bub(370,['No es mi','paciente'])),'Elena alcanza el timbre y pide ir al baño. Dos personas pasan por el pasillo, pero nadie entra.'],
+ ['22:00','Caída',sc('hos',cama(20,null,{rail:0})+charco(330)+piso(560,'elena','mal')+bub(330,['Me pegué en la cabeza,','pero estoy bien'],50)),'Elena se levanta sola y resbala. La ayudan a volver a la cama, y nadie la revisa ni lo reporta.'],
+ ['02:00','Final',sc('hos',cama(60,'elena',{m:'zz'})+per(430,'med',{m:'mal'})+per(530,'enf2',{m:'mal'})),'La encuentran inconsciente. El golpe causó un sangrado y Elena pierde el movimiento de medio cuerpo.']],
+ m:[
+ [['Subir el barandal y dejarle el timbre en la mano','c','El descuido se corrigió antes de salir del cuarto. Elena llamó y la acompañaron al baño.'],['Pedirle que no se levante','s','Pedirlo no basta: de noche y con urgencia, se levantará.'],['Apagar la luz para que duerma','s','A oscuras el riesgo de caer es mayor.']],
+ [['Secar el piso y poner la señal antes de irse','c','El riesgo estuvo ahí, pero se eliminó. Limpieza también salva pacientes.'],['Avisar que luego regresa a secar','s','Elena se levantó antes. El riesgo se quita en el momento.'],['Empujar el agua debajo de la cama','s','El agua volvió a salir por donde Elena pisa.']],
+ [['Entrar a ver qué necesita, aunque no sea su paciente','c','Llegaron cuando Elena ya tenía los pies en el piso mojado. La sostuvieron y no cayó.'],['Comentar que alguien está tocando','s','Todos pensaron que alguien más iría.'],['Esperar a que vuelva a tocar','s','No volvió a tocar: se levantó sola.']],
+ [['Llamar al médico, revisarla y vigilarla','a','El golpe se detectó a tiempo. Necesitó puntos y dos días más de estancia. Se recuperó.'],['Volver a acostarla y dejarla dormir','s','Un golpe en la cabeza puede sangrar por dentro sin que se note.'],['Decirle que tenga más cuidado','s','Culpar al paciente no lo atiende ni corrige el riesgo.']]],
+ fin:{c:n=>sc('hos',cama(80,'elena',{rail:1})+(n===1?D('wet',360,220,1.3):'')+per(490,['cam','lim','enf2'][n])+chk(400,180)),a:sc('hos',cama(80,'elena',{venda:1,m:'mal',rail:1})+per(420,'med')+per(520,'enf2'))},
+ l:'El timbre es de todos. Quien lo escucha responde o consigue a quien pueda responder.'},
+{n:'Las dos Marías',d:'Mismo nombre, distinto tipo de sangre',
+ b:[
+ ['08:00','Ingreso',sc('rec',per(130,'rec',{t:1})+mos+per(350,'maria')+per(460,'fam')+bub(180,'¿María López? ¿Las dos?')),'Ingresan dos pacientes llamadas María López. Nadie marca los expedientes con alerta de nombre igual.'],
+ ['08:30','Muestra',sc('pas',per(300,'enf2',{t:1})+D('tube',214,150,1.1)+D('tube',345,150,1.1)+bub(300,'¿Cuál era de cuál?')),'El enfermero toma las dos muestras y etiqueta los tubos después, en el pasillo. Los cambia sin notarlo.'],
+ ['10:00','Laboratorio',sc('lab',per(310,'qui',{t:1})+D('blood',222,170,1.1)+bub(270,['El tipo no coincide','con el anterior...'])),'El químico nota que el tipo de sangre es distinto al del registro previo. Lo deja pasar y libera la bolsa.'],
+ ['11:00','Transfusión',sc('hos',D('blood',22,84,1.05)+cama(110,'maria',{m:'mal'})+per(500,'fam',{m:'mal',t:1})+bub(440,['Está temblando,','¿es normal?'],30)),'Inicia la transfusión. María tiene fiebre y escalofríos. A su hermana le dicen que es normal.'],
+ ['12:30','Final',sc('hos',D('blood',22,84,1.05)+cama(110,'maria',{m:'zz'})+per(440,'med',{m:'mal'})+per(535,'fam',{m:'mal'})),'La sangre era incompatible. María entra en choque y pierde la función de los riñones.']],
+ m:[
+ [['Marcar ambos expedientes con alerta de nombre igual','c','Faltaba la alerta y se agregó. Todos verificaron también la fecha de nacimiento.'],['Llamarlas María 1 y María 2','s','Un apodo no identifica. Se usan nombre completo y fecha de nacimiento.'],['Ponerlas en cuartos distintos','s','El número de cuarto nunca se usa para identificar a un paciente.']],
+ [['Desechar los tubos y repetir la toma junto a cada cama','c','El cambio se detuvo ahí. Se etiqueta frente al paciente, con dos datos.'],['Etiquetar según lo que recuerda','s','La memoria falla, sobre todo con dos nombres iguales.'],['Anotar «María López» en los dos','s','Así nadie sabrá de quién es cada una.']],
+ [['Detener la bolsa y pedir una nueva muestra','c','La duda del químico salvó a María. La bolsa nunca salió del laboratorio.'],['Liberarla: seguro el registro viejo está mal','s','Ante una diferencia, primero se verifica.'],['Dejar una nota para el siguiente turno','s','La bolsa llegó a la paciente antes que la nota.']],
+ [['Detener la transfusión y avisar al médico','a','Pasó muy poca sangre. María tuvo fiebre y tres días más de estancia, sin secuelas.'],['Ponerle una cobija y continuar','s','Fiebre o escalofrío durante una transfusión obliga a detenerla.'],['Pasar la sangre más rápido para terminar','s','Más sangre incompatible causa más daño.']]],
+ fin:{c:n=>n===2?sc('lab',per(310,'qui')+D('blood',180,170,1.1)+chk(212,150)):sc('hos',cama(110,'maria')+per(490,['rec','enf2'][n])+D('band',382,170,1.1)+chk(545,90)),a:sc('hos',cama(110,'maria',{m:'mal'})+per(430,'med')+per(530,'fam'))},
+ l:'Dos datos siempre: nombre completo y fecha de nacimiento. Y si algo no coincide, se detiene.'},
+{n:'El catéter de Luis',d:'Una infección que avisó varias veces',
+ b:[
+ ['Lun 9:00','Curación',sc('hos',cama(80,'luis')+D('phone',352,146,1,'ring')+per(446,'doc')+per(548,'enf',{m:'mal'})),'La doctora viene de usar el teléfono y va a tocar el catéter sin lavarse las manos. La enfermera lo ve y calla.'],
+ ['Mar 7:00','Baño',sc('hos',cama(80,'luis',{t:1})+D('a',300,176,.9)+per(480,'cam')+bub(220,'Se me despegó esto')),'Al bañarse, la cubierta del catéter se mojó y se despegó. El camillero piensa que no le toca avisar.'],
+ ['Mié 8:00','Piel roja',sc('hos',cama(80,'luis',{m:'mal'})+per(490,'enf2')+bub(230,['Me arde donde','está el catéter'])),'La piel está roja y caliente. Se anota en la hoja, pero nadie le avisa al médico.'],
+ ['Jue 3:00','Fiebre',sc('hos',cama(80,'luis',{m:'mal',rash:1})+per(490,'enf2',{t:1})+bub(470,['39 grados. Que lo','vean en la mañana'],10)),'Luis tiene fiebre y tiembla. Es de madrugada y prefieren no despertar al médico.'],
+ ['Jue 9:00','Final',sc('hos',cama(80,'luis',{m:'zz'})+per(420,'doc',{m:'mal'})+per(525,'enf2',{m:'mal'})),'La infección pasó a la sangre. Luis llega a terapia intensiva y pierde parte de un pie.']],
+ m:[
+ [['Decir: «Doctora, un momento, falta la higiene de manos»','c','Ella agradeció y se lavó. Hablar a tiempo es cuidar, sin importar el puesto.'],['Comentarlo después con las compañeras','s','El comentario llegó cuando el catéter ya se había contaminado.'],['Darle guantes sin decir nada','s','Los guantes no sustituyen la higiene de manos.']],
+ [['Avisar a enfermería para cambiar la cubierta','c','La cambiaron con técnica limpia y no hubo infección. Avisar le toca a todos.'],['Pegarla otra vez con cinta','s','La humedad y los gérmenes quedaron adentro.'],['Decirle a Luis que no la moje','s','El consejo sirve para mañana. La cubierta ya estaba abierta.']],
+ [['Avisar al médico y retirar el catéter','a','La infección ya había empezado, pero era leve. Luis necesitó antibiótico y dos días más.'],['Anotarlo y esperar a ver si mejora','s','Anotar sin avisar no activa ninguna respuesta.'],['Ponerle una compresa fría','s','Alivia el ardor, no la infección.']],
+ [['Despertar al médico e iniciar el tratamiento','a','Se atendió a tiempo. Luis pasó una semana más en el hospital y se recuperó.'],['Bajar la fiebre y esperar a la mañana','s','Con una infección en la sangre, cada hora cuenta.'],['Abrir la ventana para refrescarlo','s','La fiebre era una señal de alarma.']]],
+ fin:{c:n=>sc('hos',cama(80,'luis')+per(n?430:440,n?'cam':'doc')+per(540,'enf')+D(n?'a':'hand',345,150,1)+chk(480,80)),a:sc('hos',cama(80,'luis',{m:'mal'})+per(430,'doc')+per(530,'enf2'))},
+ l:'Un catéter avisa antes de infectarse. Todo cambio se comunica, no solo se anota.'}
+];
+const T={c:{n:'Cuasifalla',w:'Hubo un error o riesgo, pero no llegó a causar daño. También se reporta.'},a:{n:'Evento adverso',w:'La atención le causó un daño al paciente, aunque no fue grave ni permanente.'},s:{n:'Evento centinela',w:'Hubo muerte o daño grave. Exige respuesta inmediata y análisis de causa raíz.'}};
+const REG=4;
+/* =============== FIN DEL CONTENIDO EDITABLE =============== */
+
+const $=s=>document.querySelector(s),sh=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let on=true,ac,G=null,best=[0,0,0,0];
+try{const b=JSON.parse(localStorage.getItem('regresaTiempo'));if(Array.isArray(b)&&b.length===4)best=b}catch{}
+const tone=(f,d=.12,t=0,ty='triangle',v=.12,to)=>{if(!on)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=ty;o.frequency.setValueAtTime(f,n);to&&o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}};
+const S={ok(){[523,659,784].forEach((f,i)=>tone(f,.18,i*.08))},no(){tone(220,.5,0,'triangle',.13,110)},tic(){tone(700,.05,0,'square',.03)},rw(){tone(180,1.1,0,'sawtooth',.045,1300);for(let i=0;i<9;i++)tone(1000,.03,i*.12,'square',.03)}};
+const sndI=()=>{$('#snd').innerHTML=`<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="${on?'M16 8q4 4 0 8M18.500 5q7 7 0 14':'m16 9 6 6m0-6-6 6'}" stroke="#fff" stroke-width="2" fill="none"/></svg>`;$('#snd').setAttribute('aria-pressed',on)};
+$('#snd').onclick=()=>{on=!on;sndI()};sndI();
+const est=(n,off='#d5e6f2')=>[1,2,3].map(i=>`<span style="color:${i<=n?'#ffd23f':off}">${ic('star')}</span>`).join('');
+
+/* ---------- menú ---------- */
+$('#clk').innerHTML=`<svg viewBox="0 0 720 250" aria-hidden="true"><path d="M-900 200h2520v80H-900z" fill="#2f93cc"/><circle cx="360" cy="160" r="150" fill="${N}"/><circle cx="360" cy="160" r="130" fill="#fff"/>${[...Array(12)].map((_,i)=>`<path d="M360 42v${i%3?12:22}" stroke="${N}" stroke-width="${i%3?5:9}" stroke-linecap="round" transform="rotate(${i*30} 360 160)"/>`).join('')}<path class="hand h" d="M360 160V94" stroke="${N}" stroke-width="13" stroke-linecap="round"/><path class="hand" d="M360 160V62" stroke="#e03a45" stroke-width="8" stroke-linecap="round"/><circle cx="360" cy="160" r="13" fill="${N}"/>${per(120,'enf',{y:236})}${per(200,'lim',{y:240})}${per(520,'med',{y:240})}${per(604,'rec',{y:236})}</svg>`;
+function menu(){
+  G=null;$('#play').hidden=true;$('#menu').hidden=false;$('#hud').hidden=$('#home').hidden=true;$('#ttl').textContent='Regresa el tiempo';
+  $('#list').innerHTML=H.map((h,i)=>`<button data-i="${i}">${h.b[[1,0,0,1][i]][2]}<span>${h.n}</span><small>${h.d}</small><div class="st" role="img" aria-label="${best[i]} de 3 estrellas">${est(best[i])}</div></button>`).join('');
+  const t=best.reduce((a,b)=>a+b);
+  $('#tot').innerHTML=t?`${t} de 12 estrellas <button id="cop">Copiar mi resultado</button>`:'';
+  if(t)$('#cop').onclick=async e=>{const b=e.currentTarget,x=`Regresa el tiempo, ${new Date().toLocaleDateString('es-MX')}: ${t} de 12 estrellas. ${H.map((h,i)=>`${h.n}: ${best[i]}/3`).join('. ')}.`;try{await navigator.clipboard.writeText(x);b.textContent='Copiado'}catch{b.outerHTML=`<p>${x}</p>`}};
+}
+$('#list').onclick=e=>{const b=e.target.closest('button');b&&start(+b.dataset.i)};
+$('#home').onclick=menu;
+
+/* ---------- juego ---------- */
+const pan=h=>{const p=$('#pan');p.innerHTML=h;p.scrollTop=0};
+const btn=(id,f)=>{$('#'+id).onclick=f};
+const show=(svg,hora,end)=>{$('#sv').innerHTML=svg;$('#hora').textContent=hora;$('.fr').classList.toggle('end',!!end)};
+function tl(cur,go){
+  $('#tl').innerHTML=G.h.b.map((b,i)=>{const r=i===4?(G.vis?'s':''):G.vio[i];return`<button data-i="${i}" ${go&&i<4?'':'disabled'} class="${i===cur?'cur':''} ${go&&i<4?'go':''}" aria-label="Momento ${i+1}: ${b[1]}"><i class="${r&&!(go&&i<4)&&i!==cur?'k-'+r:''}">${r?ic(r):i+1}</i>${b[1]}</button>`}).join('');
+  $('#rew').textContent=G.rew;
+}
+function start(i){
+  G={i,h:H[i],rew:REG,vio:{},vis:false,ends:new Set,mal:0};$('#menu').hidden=true;$('#play').hidden=false;$('#hud').hidden=$('#home').hidden=false;$('#ttl').textContent=G.h.n;beat(0);
+}
+function beat(n){
+  const b=G.h.b[n];show(b[2],b[0],n===4);tl(n);n===4?S.no():S.tic();
+  if(n<4){pan(`<h2>${b[1]}</h2><p class="tx">${b[3]}</p><button id="nx">Siguiente</button>`);btn('nx',()=>beat(n+1));$('#nx').focus({preventScroll:true})}
+  else{G.vis=true;clas('s',b[3],()=>{pan(`<h2>¿Y si pudieras regresar?</h2><p class="tx">Tienes ${REG} regresos para cambiar el final.</p>${mis()}<button id="nx">Regresar el tiempo</button>`);btn('nx',elige)})}
+}
+const star=()=>[G.ends.has('c'),G.ends.has('a'),!G.mal];
+const mis=()=>`<div class="mis">${['Evita el daño: llega a una cuasifalla','Encuentra el final de evento adverso','Nombra bien todos los finales'].map((t,i)=>`<div><span style="color:${star()[i]?'#ffd23f':'#d5e6f2'}">${ic('star')}</span>${t}</div>`).join('')}</div>`;
+/* pregunta de clasificación */
+function clas(r,txt,next){
+  pan(`<p class="tx">${txt}</p><h2>¿Cómo se llama lo que pasó?</h2><div class="op">${['c','a','s'].map(k=>`<button class="k-${k}" data-k="${k}">${ic(k)}${T[k].n}</button>`).join('')}</div>`);
+  $('.op').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=b.dataset.k===r;ok?S.ok():(G.mal++,S.no());
+    pan(`<p class="tx">${txt}</p><div class="fb"><h3>${ok?'¡Correcto! ':'Casi. '}Es ${T[r].n.toLowerCase()}</h3><p>${T[r].w}</p></div><button id="nx">Continuar</button>`);btn('nx',next);$('#nx').focus({preventScroll:true})};
+}
+function elige(){
+  tl(-1,1);
+  pan(`<h2>¿A qué momento regresas?</h2><p>Tócalo aquí o en la línea de tiempo.</p><div class="op">${G.h.b.slice(0,4).map((b,i)=>`<button class="o" data-i="${i}">${b[0]}, ${b[1].toLowerCase()}${G.vio[i]?` <small>(ya visto: ${T[G.vio[i]].n.toLowerCase()})</small>`:''}</button>`).join('')}</div>`);
+  $('.op').onclick=ir;
+}
+const ir=e=>{const b=e.target.closest('button');if(!b||b.disabled||!G||G.busy)return;rebob(+b.dataset.i)};
+$('#tl').onclick=ir;
+function rebob(n){
+  const me=G;G.busy=1;G.rew--;S.rw();$('.fr').classList.add('rw');$('#rwi').hidden=false;pan('<h2>Regresando...</h2>');
+  const seq=[4,3,2,1,0].filter(i=>i>=n);let k=0;
+  const f=()=>{if(G!==me){$('.fr').classList.remove('rw');$('#rwi').hidden=true;return}
+    if(k<seq.length){const b=G.h.b[seq[k]];show(b[2],b[0]);tl(seq[k]);k++;setTimeout(f,900/seq.length+90)}
+    else{$('.fr').classList.remove('rw');$('#rwi').hidden=true;G.busy=0;actua(n)}};f();
+}
+function actua(n){
+  const b=G.h.b[n],o=sh(G.h.m[n]);show(b[2],b[0]);tl(n);
+  pan(`<h2>¿Qué harías aquí?</h2><p>${b[3]}</p><div class="op">${o.map((x,i)=>`<button class="o" data-i="${i}">${x[0]}</button>`).join('')}</div>`);
+  $('.op').onclick=e=>{const q=e.target.closest('button');if(!q)return;const[t,r,w]=o[q.dataset.i];
+    if(r==='s'){S.no();show(G.h.b[4][2],G.h.b[4][0],1);tl(4);pan(`<h2>El final no cambió</h2><p class="tx">${w}</p>${sig()}`);bsig()}
+    else{S.ok();show(r==='c'?G.h.fin.c(n):G.h.fin.a,b[0]);G.vio[n]=r;tl(n);const nuevo=!G.ends.has(r);G.ends.add(r);
+      const go=()=>{pan(`<h2>${r==='c'?'¡Cambiaste la historia!':'Redujiste el daño'}</h2>${r==='c'?'':'<p>Actuaste bien, pero el daño ya había ocurrido. ¿Podrías regresar antes?</p>'}${mis()}${sig()}`);bsig()};
+      if(nuevo)clas(r,w,go);else{pan(`<h2>${T[r].n}</h2><p class="tx">${w}</p>${sig()}`);bsig()}}
+  };
+}
+const sig=()=>{const all=G.ends.size===2;return`<div class="op">${G.rew&&!all?`<button id="otra">Regresar otra vez (${G.rew})</button>`:''}<button id="fin" class="${G.rew&&!all?'alt':''}">Terminar historia</button></div>`};
+const bsig=()=>{if($('#otra'))btn('otra',elige);btn('fin',final)};
+function final(){
+  const n=star().filter(Boolean).length,i=G.i;best[i]=Math.max(best[i],n);try{localStorage.setItem('regresaTiempo',JSON.stringify(best))}catch{}
+  G.h.m.forEach((m,k)=>G.vio[k]=m.find(o=>o[1]!=='s')[1]);show(G.ends.has('c')?G.h.fin.c(0):G.h.b[4][2],'Fin');tl(-1);n&&[523,659,784,1047].forEach((f,k)=>tone(f,.3,k*.12));
+  pan(`<h2>${n===3?'¡Historia dominada!':G.ends.has('c')?'¡Buen trabajo!':'Aún puedes cambiarla'}</h2>${mis()}<div class="fb"><p>La línea de tiempo muestra el mejor final posible en cada momento: <b>entre más pronto actúas, menos daño hay.</b></p><p>${G.h.l}</p></div><div class="op"><button id="nx">${i<3?'Siguiente historia':'Ver mis estrellas'}</button><button id="rep" class="alt">Repetir historia</button></div>`);
+  btn('nx',()=>i<3?start(i+1):menu());btn('rep',()=>start(i));
+}
+menu();
+}
+</script>
+</body>
+</html>

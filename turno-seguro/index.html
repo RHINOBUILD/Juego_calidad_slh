@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Turno seguro</title>
+<meta name="claude:search" content="Videojuego educativo en español para personal de hospital: aprender a distinguir cuasifalla, evento adverso y evento centinela. Cuatro niveles: atender alertas en un hospital ilustrado, detener errores antes de que lleguen al paciente, clasificar casos y ordenar los pasos para reportar. Capacitación, trivia y arcade de seguridad del paciente, en azul marino y azul cielo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{--navy:#0b2a5b;--sky:#55b9ee;--pale:#d8f0fd;--ink:#0d2347;--c:#ffd23f;--a:#ff9345;--s:#e03a45;--ok:#0f7a55}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{color-scheme:light;background:#9bdcf8;color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+h1,h2,h3,button,.num{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.08;margin:0}
+p{margin:0}
+button{font-weight:700;font-size:18px;min-height:48px;border:0;border-radius:16px;padding:8px 18px;cursor:pointer;color:#fff;background:var(--navy);box-shadow:0 4px 0 #061a3b;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #061a3b}
+:focus-visible{outline:4px solid #fff;outline-offset:2px;box-shadow:0 0 0 8px var(--navy)}
+[hidden]{display:none!important}
+.k-c{background:var(--c)!important;color:var(--ink)!important;box-shadow:0 4px 0 #c99a00}
+.k-a{background:var(--a)!important;color:#33150a!important;box-shadow:0 4px 0 #bd5a14}
+.k-s{background:var(--s)!important;color:#fff!important;box-shadow:0 4px 0 #8f1a25}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--navy);color:#fff;display:flex;gap:6px 18px;align-items:center;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));z-index:5}
+header h1{font-size:23px;font-weight:800;margin-right:auto}
+header .num{font-size:20px;font-weight:700;white-space:nowrap}
+header small{font:700 13px Nunito,sans-serif;color:#b9e3fa;display:block}
+header button{background:#1c458a;min-width:48px;padding:6px 10px;box-shadow:none;display:grid;place-items:center}
+#bar{height:8px;background:#1c458a}#bar i{display:block;height:100%;width:0;background:var(--sky);transition:width .3s}
+</style>
+<header>
+  <h1 id="ttl">Turno seguro</h1>
+  <div class="num hud" hidden><small>Puntos</small><span id="pts">0</span></div>
+  <div class="num hud" hidden><small>Racha</small><span id="stk">0</span></div>
+  <button id="home" class="hud" hidden aria-label="Volver al menú"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 3 2 12h3v9h5v-6h4v6h5v-9h3z"/></svg></button>
+  <button id="snd" aria-label="Sonido" aria-pressed="true"></button>
+</header>
+<div id="bar"><i></i></div>
+
+<style>
+main{flex:1;position:relative;overflow:hidden;background:linear-gradient(#7fcdf4,#d6f1fd 62%)}
+#world{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#world text{font-family:"Baloo 2",sans-serif;font-weight:700}
+.alert{cursor:pointer}.alert .pop{animation:pop .5s cubic-bezier(.3,1.7,.5,1),bob 1s .5s infinite alternate ease-in-out;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pop{from{transform:scale(0)}}@keyframes bob{to{transform:translateY(-6px)}}
+.alert:focus-visible{outline:none}.alert:focus-visible circle{stroke:#fff;stroke-width:8}
+#hero{transition:transform .55s ease-in-out}
+#hero.walk .l1{animation:st .18s infinite alternate}#hero.walk .l2{animation:st .18s infinite alternate-reverse}
+@keyframes st{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+.blink{animation:bl 4s infinite}@keyframes bl{0%,95%,100%{opacity:1}97%{opacity:0}}
+#say{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#fff;border-radius:16px;padding:8px 16px;font-weight:800;box-shadow:0 4px 0 #0b2a5b33;max-width:calc(100% - 32px);text-align:center;width:max-content}
+</style>
+<main id="stage">
+  <svg id="world" preserveAspectRatio="xMidYMax meet" aria-label="Hospital con seis áreas"></svg>
+  <p id="say" role="status" hidden></p>
+
+<style>
+#fall{position:absolute;inset:0;background:linear-gradient(#0000 72%,#d8f0fd 72%),repeating-linear-gradient(90deg,#2f93cc 0 60px,#3a9fd8 60px 120px);overflow:hidden}
+#fall .bed{position:absolute;left:50%;bottom:112px;width:min(300px,62vw);transform:translateX(-50%)}
+#fall .bed svg{display:block;width:100%;overflow:visible}
+#fall .hit svg{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.err{position:absolute;top:0;width:188px;background:#fff;border-radius:18px;padding:10px 12px;font:700 17px/1.15 "Baloo 2",sans-serif;text-align:center;border:4px solid #fff;display:grid;justify-items:center;gap:4px;will-change:transform}
+.err svg{width:46px;height:46px}
+.err.next{border-color:var(--s);box-shadow:0 0 0 5px #ffffff55}
+.fx{position:absolute;padding:6px 14px;border-radius:14px;font:800 19px "Baloo 2",sans-serif;animation:up 1s forwards;pointer-events:none;white-space:nowrap;box-shadow:none!important}
+@keyframes up{0%{transform:scale(.4)}20%{transform:scale(1.15)}30%{transform:scale(1)}100%{transform:translateY(-60px);opacity:0}}
+#tools{position:absolute;inset:auto 0 0;padding:10px 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:820px;margin:auto}
+#tools button{height:92px;padding:6px 4px;font-size:16px;display:grid;justify-items:center;align-content:center;gap:2px}
+#tools svg{width:38px;height:38px}
+@media(max-width:480px){#tools{gap:6px;padding:10px 8px}#tools button{font-size:13px;padding:6px 1px}.err{width:160px;font-size:16px}}
+</style>
+  <section id="fall" hidden aria-label="Detén los errores">
+    <div class="bed"></div><div id="errs"></div><div id="tools"></div>
+  </section>
+
+<style>
+#veil{position:absolute;inset:0;background:#0b2a5b8c;overflow-y:auto;display:grid;padding:14px}
+.card{background:#fff;border-radius:26px;width:100%;max-width:660px;margin:auto;overflow:hidden;box-shadow:0 8px 0 #061a3b;animation:in .28s cubic-bezier(.3,1.5,.6,1)}
+@keyframes in{from{transform:translateY(40px) scale(.94)}}
+.card>.pic{display:block;width:100%;background:var(--pale)}
+.in{padding:16px 20px 22px;display:grid;gap:14px}
+.in h2{font-size:clamp(24px,4.6vw,32px);font-weight:800}
+.case{font-size:19px;line-height:1.4;font-weight:700}
+.time{height:8px;border-radius:8px;background:var(--pale);overflow:hidden}.time i{display:block;height:100%;background:var(--sky)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.opts button{min-height:66px;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px}
+.opts svg,.rule svg{width:34px;height:34px;flex:none}
+.fb{border-radius:18px;padding:14px 16px;background:var(--pale);display:grid;gap:8px}
+.fb h3{font-size:23px;font-weight:800}
+.path{display:flex;flex-wrap:wrap;gap:8px;font-weight:800;font-size:16px}.path span{background:#fff;border-radius:12px;padding:5px 11px}
+.rule{display:grid;gap:10px}
+.rule div{display:flex;gap:12px;align-items:center;border-radius:16px;padding:10px 14px;box-shadow:none!important}
+.rule b{font:800 20px/1.1 "Baloo 2",sans-serif;display:block}
+.link{background:none;color:var(--navy);box-shadow:none;text-decoration:underline;font-size:17px;justify-self:start;padding:4px 0}
+.link:active{box-shadow:none}
+.steps{display:grid;gap:9px}
+.steps button{background:var(--pale);color:var(--ink);box-shadow:0 3px 0 #9fd2ee;text-align:left;font-size:18px;display:flex;gap:12px;align-items:center;padding:10px 14px}
+.steps button i{width:32px;height:32px;flex:none;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal}
+.steps .done{background:var(--navy);color:#fff;box-shadow:none}.steps .done i{color:var(--navy)}
+.steps .bad{background:#fbdcde;color:#7a1420;text-decoration:line-through;box-shadow:none}
+.shake{animation:sh .3s}
+</style>
+  <div id="veil" hidden></div>
+
+<style>
+#menu{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column}
+#menu .top{flex:1 0 auto;min-height:300px;padding:clamp(18px,4vh,44px) 20px 0;text-align:center}
+#menu h2{font-size:clamp(34px,7vw,52px);font-weight:800;color:var(--navy);text-wrap:balance}
+#menu .top p{max-width:34em;margin:8px auto 14px;font-weight:700;font-size:18px}
+#go{font-size:24px;padding:12px 40px;border-radius:22px}
+#lv{background:var(--navy);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px max(16px,calc(50vw - 540px)) 20px}
+#lv button{background:#1c458a;text-align:left;display:grid;gap:4px;align-content:start;padding:12px 16px;font-size:19px}
+#lv small{font:700 14px/1.3 Nunito,sans-serif;color:#cfeafb}
+#lv .st{color:#7e9bc9;height:22px}#lv .st svg,.stars svg{width:22px;height:22px}
+.stars{display:flex;justify-content:center;gap:8px}.stars svg{width:62px;height:62px}
+@media(max-width:760px){#lv{grid-template-columns:1fr 1fr}}
+.bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:130px 1fr 52px;gap:10px;align-items:center;font-weight:800;font-size:16px}
+.bars u{height:18px;border-radius:9px;background:var(--pale);overflow:hidden;text-decoration:none}.bars u i{display:block;height:100%;box-shadow:none!important}
+details{background:var(--pale);border-radius:16px;padding:10px 16px}summary{font-weight:800;cursor:pointer;min-height:32px}details p{margin:8px 0;font-size:16px}
+</style>
+  <section id="menu">
+    <div class="top">
+      <h2>¿Cuasifalla o evento adverso?</h2>
+      <p>Recorre el hospital, atiende las alertas y detén los errores antes de que lleguen al paciente.</p>
+      <button id="go">Empezar turno</button>
+    </div>
+    <div id="lv"></div>
+  </section>
+</main>
+
+<script>
+{
+/* ================= CONTENIDO EDITABLE =================
+   t: c = cuasifalla, a = evento adverso, s = evento centinela
+   r: área (0 Quirófano, 1 Hospitalización, 2 Laboratorio, 3 Urgencias, 4 Admisión, 5 Farmacia)
+   p: dibujo del globo; x: lo que ocurrió; w: explicación */
+const CASOS=[
+{t:'c',r:5,p:'pill',x:'La receta pedía 5 mg y se surtieron 50 mg. La enfermera lo notó en la doble verificación y regresó el frasco.',w:'El error existió, pero la doble verificación lo detuvo antes de llegar al paciente.'},
+{t:'c',r:4,p:'band',x:'A Rosa le pusieron la pulsera de otra paciente con el mismo nombre. Al preguntarle su fecha de nacimiento lo descubrieron y la cambiaron.',w:'Confirmar nombre y fecha de nacimiento evitó que recibiera la atención de otra persona.'},
+{t:'c',r:0,p:'knee',x:'En el tiempo fuera, el equipo vio que la rodilla marcada no coincidía con el expediente. Se detuvieron y corrigieron antes de iniciar.',w:'El tiempo fuera funcionó: no hubo daño porque alguien se atrevió a detener el procedimiento.'},
+{t:'c',r:1,p:'tray',x:'La charola de comida llevaba nuez para un paciente alérgico. La persona de cocina leyó la tarjeta y la cambió antes de entregarla.',w:'Cocina también cuida al paciente. El riesgo se detuvo a tiempo.'},
+{t:'c',r:3,p:'wet',x:'Un paciente resbaló en el piso recién trapeado y sin señal. Alcanzó a sujetarse del barandal y no se lastimó.',w:'No hubo daño por suerte. Si no se reporta, el siguiente quizá no alcance el barandal.'},
+{t:'c',r:2,p:'tube',x:'Llegó un tubo de sangre sin etiqueta. El químico lo rechazó y pidió otra muestra antes de procesarlo.',w:'Rechazar la muestra evitó un resultado con el nombre equivocado.'},
+{t:'c',r:1,p:'rail',x:'Un paciente adormilado intentó bajar de la cama con el barandal abajo. El camillero lo sostuvo y no llegó a caerse.',w:'Una intervención oportuna evitó la caída. Hubo riesgo, no hubo daño.'},
+{t:'c',r:3,p:'tank',x:'El tanque de oxígeno para el traslado estaba casi vacío. La camillera lo revisó y lo cambió antes de salir.',w:'El problema se encontró antes de que al paciente le faltara oxígeno.'},
+{t:'a',r:1,p:'fall',x:'Nadie respondió al timbre y el paciente fue solo al baño. Se cayó y necesitó tres puntos en la frente.',w:'Hubo una lesión, y vino de la atención, no de su enfermedad.'},
+{t:'a',r:3,p:'syr',x:'La alergia estaba anotada, pero le aplicaron ese antibiótico. Tuvo ronchas e hinchazón, y se quedó una noche más.',w:'El medicamento causó daño y alargó su estancia. Se recuperó, así que no fue grave.'},
+{t:'a',r:5,p:'pill',x:'Se preparó insulina de más y se aplicó. Al paciente le bajó el azúcar, se desmayó unos segundos y se recuperó con tratamiento.',w:'El error llegó al paciente y le hizo daño, aunque ya esté bien.'},
+{t:'a',r:0,p:'bolt',x:'La placa del electrobisturí quedó mal colocada. La paciente salió con una quemadura leve en la pierna.',w:'La quemadura la causó el equipo usado en la atención. Leve también cuenta.'},
+{t:'a',r:1,p:'clock',x:'Un paciente pasó muchas horas sin cambio de posición. Ahora tiene una herida en el talón.',w:'La lesión por presión es un daño que se puede prevenir con cambios de posición.'},
+{t:'a',r:2,p:'tube',x:'Se intercambiaron dos muestras. Un paciente recibió un tratamiento que no necesitaba y tuvo vómito todo el día.',w:'El intercambio terminó en daño: malestar por un tratamiento equivocado.'},
+{t:'a',r:4,p:'chair',x:'La silla de ruedas no tenía puesto el freno. Al sentarse, la paciente cayó y se torció la muñeca.',w:'Cualquiera puede poner el freno. Aquí sí hubo lesión.'},
+{t:'s',r:0,p:'knee',x:'Se operó la rodilla equivocada.',w:'Cirugía en el sitio, el procedimiento o el paciente equivocado siempre es evento centinela.'},
+{t:'s',r:3,p:'blood',x:'Se transfundió sangre de un tipo incompatible. La paciente entró en choque y perdió la función de los riñones.',w:'Perder una función del cuerpo es un daño grave.'},
+{t:'s',r:1,p:'fall',x:'Un paciente se cayó de la cama, se golpeó la cabeza y falleció.',w:'Una muerte que no se debe a la enfermedad del paciente es evento centinela.'},
+{t:'s',r:2,p:'phone',x:'Nadie avisó de un resultado crítico de potasio. El paciente tuvo un paro cardiaco y falleció.',w:'Los resultados críticos se avisan de inmediato. La consecuencia fue la muerte.'},
+{t:'s',r:5,p:'syr',x:'Se confundió un frasco de potasio concentrado con otro medicamento. El paciente tuvo un paro y quedó con daño cerebral permanente.',w:'El daño permanente es grave. Por eso los medicamentos de alto riesgo se guardan aparte.'}
+];
+const HERR=[
+{n:'Verificar identidad',p:'band',e:['Pulsera con otro nombre','Muestra sin etiqueta','Expediente de otro paciente','Dos pacientes se llaman igual']},
+{n:'Revisar medicamento',p:'pill',e:['50 mg en vez de 5 mg','Medicamento caducado','Alergia a la penicilina','Dos frascos casi iguales']},
+{n:'Higiene de manos',p:'hand',e:['Manos sin lavar','Guantes ya usados','Del teléfono a la curación','De un paciente a otro']},
+{n:'Evitar caídas',p:'rail',e:['Piso mojado sin señal','Barandal abajo','Silla sin freno','Timbre lejos de la cama']}
+];
+const PASOS=[
+{t:'c',r:5,p:'pill',x:'Descubriste un frasco equivocado antes de aplicarlo. El paciente está bien.',
+ ok:['Retira el frasco y corrige el riesgo','Registra la cuasifalla','Comparte lo aprendido con tu equipo'],
+ no:[['No digas nada, no pasó nada','Una cuasifalla callada se convierte en el evento adverso de mañana.'],['Busca a quién culpar','El reporte no es punitivo: se corrige el proceso, no se castiga a la persona.']]},
+{t:'a',r:1,p:'fall',x:'Una paciente se cayó en el baño y se abrió la ceja.',
+ ok:['Atiende a la paciente','Avisa al médico tratante y a tu jefe','Registra el evento adverso','Participa en el análisis de lo ocurrido'],
+ no:[['Repórtalo la próxima semana','Se registra de inmediato, en cuanto la paciente esté atendida.'],['Borra la nota del expediente','El expediente nunca se altera. Ocultar impide corregir.']]},
+{t:'s',r:3,p:'blood',x:'Un paciente recibe sangre incompatible y entra en choque.',
+ ok:['Detén la transfusión y atiende al paciente','Avisa de inmediato al médico y a Dirección','Registra el evento centinela','Análisis causa raíz, máximo en 45 días'],
+ no:[['Espera al cambio de turno','Un evento centinela exige respuesta inmediata.'],['Da tu versión en redes o por chat','La información del paciente es confidencial. Se usa el registro del hospital.']]}
+];
+const TIPO={c:{n:'Cuasifalla',d:'Hubo un error o riesgo, pero no hubo daño.'},a:{n:'Evento adverso',d:'La atención le causó un daño al paciente.'},s:{n:'Evento centinela',d:'Muerte o daño grave, o cirugía equivocada.'}};
+const NIV=[
+{n:'Primera ronda',d:'Clasifica cuasifallas y eventos adversos'},
+{n:'Detén el error',d:'Usa la barrera correcta a tiempo'},
+{n:'Alerta máxima',d:'Se suma el evento centinela'},
+{n:'Y ahora, ¿qué?',d:'Ordena los pasos para reportar'}];
+/* =============== FIN DEL CONTENIDO EDITABLE =============== */
+
+const $=s=>document.querySelector(s),sh=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const N='#0b2a5b';
+/* ---------- dibujos ---------- */
+const I={
+c:`<path d="M30 4 54 13v17c0 14-10 23-24 28C16 53 6 44 6 30V13z" fill="${N}"/><path d="m18 30 9 9 16-18" fill="none" stroke="#ffd23f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`,
+a:`<g transform="rotate(-40 30 30)"><rect x="1" y="18" width="58" height="24" rx="12" fill="#ffe2c4" stroke="${N}" stroke-width="4"/><rect x="20" y="18" width="20" height="24" fill="#fff" stroke="${N}" stroke-width="4"/></g>`,
+s:`<path d="M12 46V32a18 18 0 0 1 36 0v14z" fill="#fff"/><rect x="6" y="44" width="48" height="11" rx="4" fill="${N}"/><path d="M30 2v7M8 9l5 6M52 9l-5 6" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M30 24v16" stroke="#e03a45" stroke-width="6" stroke-linecap="round"/>`,
+pill:`<rect x="13" y="16" width="34" height="42" rx="7" fill="#f28a3c"/><rect x="10" y="5" width="40" height="13" rx="4" fill="${N}"/><rect x="13" y="28" width="34" height="19" fill="#fff"/><path d="M30 31v13M23.500 37.500h13" stroke="#e03a45" stroke-width="5"/>`,
+band:`<rect x="2" y="20" width="56" height="21" rx="10" fill="#55b9ee"/><rect x="15" y="16" width="30" height="29" rx="4" fill="#fff" stroke="${N}" stroke-width="3"/><path d="M20 24h20M20 31h20M20 38h12" stroke="${N}" stroke-width="3"/>`,
+knee:`<path d="M14 2h22c2 14 0 20 8 27-6 8-7 18-6 29H18c0-14-1-20-4-28 2-8 1-18 0-28z" fill="#e8ab7c"/><path d="m22 20 16 16m0-16L22 36" stroke="#e03a45" stroke-width="6" stroke-linecap="round"/>`,
+tray:`<rect x="2" y="40" width="56" height="9" rx="4" fill="${N}"/><ellipse cx="26" cy="38" rx="19" ry="7" fill="#fff" stroke="${N}" stroke-width="2"/><circle cx="21" cy="29" r="8" fill="#8a4f24"/><circle cx="32" cy="31" r="7" fill="#b06a34"/><path d="M45 38V20h10l-2 18z" fill="#55b9ee"/>`,
+wet:`<path d="M30 4 50 54H10z" fill="#ffd23f" stroke="${N}" stroke-width="4" stroke-linejoin="round"/><path d="M30 24v13" stroke="${N}" stroke-width="6" stroke-linecap="round"/><circle cx="30" cy="46" r="3.500" fill="${N}"/>`,
+tube:`<path d="M20 8h20v38a10 10 0 0 1-20 0z" fill="#fff" stroke="${N}" stroke-width="3"/><path d="M21.500 26h17v20a8.500 8.500 0 0 1-17 0z" fill="#d52f3d"/><rect x="16" y="3" width="28" height="10" rx="3" fill="#7b4bb3"/>`,
+rail:`<path d="M4 10v46M56 26v30" stroke="${N}" stroke-width="6" stroke-linecap="round"/><rect x="4" y="38" width="52" height="10" fill="#55b9ee"/><rect x="8" y="28" width="16" height="10" rx="4" fill="#fff" stroke="${N}" stroke-width="2"/><path d="M28 18h24M28 18v18M36 18v18M44 18v18M52 18v18" stroke="#e03a45" stroke-width="4"/>`,
+tank:`<rect x="17" y="16" width="26" height="42" rx="11" fill="#2f9e6d"/><rect x="24" y="4" width="12" height="13" fill="${N}"/><circle cx="46" cy="12" r="10" fill="#fff" stroke="${N}" stroke-width="3"/><path d="m46 12-6 4" stroke="#e03a45" stroke-width="3"/><text x="30" y="42" font-size="15" fill="#fff" text-anchor="middle">O2</text>`,
+fall:`<circle cx="16" cy="18" r="9" fill="#e8ab7c"/><path d="m20 27 16 9 16-10M36 36l-10 12M36 36l16 10" stroke="${N}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M4 56h52" stroke="#55b9ee" stroke-width="5" stroke-linecap="round"/>`,
+syr:`<g transform="rotate(45 30 30)"><rect x="22" y="12" width="16" height="30" rx="2" fill="#fff" stroke="${N}" stroke-width="3"/><rect x="23.500" y="26" width="13" height="14.500" fill="#55b9ee"/><path d="M30 42v18M30 12V2M22 2h16" stroke="${N}" stroke-width="4"/></g>`,
+bolt:`<path d="M34 2 10 34h17l-5 24 27-34H31z" fill="#ffd23f" stroke="${N}" stroke-width="4" stroke-linejoin="round"/>`,
+clock:`<circle cx="30" cy="30" r="25" fill="#fff" stroke="${N}" stroke-width="5"/><path d="M30 14v17l11 8" stroke="#e03a45" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+chair:`<circle cx="25" cy="42" r="15" fill="none" stroke="${N}" stroke-width="5"/><circle cx="49" cy="53" r="5" fill="${N}"/><path d="M10 6h7v26h26l5 20" fill="none" stroke="${N}" stroke-width="5" stroke-linejoin="round"/><path d="M20 28h22" stroke="#55b9ee" stroke-width="9"/>`,
+blood:`<path d="M16 8h28v30a14 14 0 0 1-28 0z" fill="#d52f3d"/><path d="M22 8V3h16v5M30 52v8" stroke="${N}" stroke-width="4" fill="none"/><rect x="21" y="17" width="18" height="17" rx="3" fill="#fff"/><text x="30" y="31" font-size="14" font-weight="800" fill="#d52f3d" text-anchor="middle">A?</text>`,
+phone:`<path d="M8 14C20 2 40 2 52 14l-7 9-10-5H25l-10 5z" fill="#e03a45"/><path d="M16 26h28l8 28H8z" fill="${N}"/><circle cx="30" cy="40" r="8" fill="#d8f0fd"/>`,
+hand:`<path d="M14 34V18a4 4 0 0 1 8 0V8a4 4 0 0 1 8 0v-1a4 4 0 0 1 8 0v7a4 4 0 0 1 8 0v24c0 12-7 19-17 19S14 50 6 38c-2-5 4-7 8-4z" fill="#e8ab7c" stroke="${N}" stroke-width="3"/><circle cx="48" cy="44" r="8" fill="#fff" stroke="#55b9ee" stroke-width="3"/><circle cx="38" cy="50" r="5" fill="#fff" stroke="#55b9ee" stroke-width="3"/>`,
+star:`<path d="m30 3 8 18 20 2-15 13 5 20-18-11-18 11 5-20L2 23l20-2z" fill="currentColor" stroke="${N}" stroke-width="3" stroke-linejoin="round"/>`
+};
+const ic=k=>`<svg viewBox="0 0 60 60" aria-hidden="true">${I[k]}</svg>`;
+/* persona con el origen en los pies */
+const per=(x,y,{k='#e8ab7c',h='#3a2418',b='#55b9ee',g='#fff',s=1,cap,bun,coat}={})=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="1" rx="25" ry="5" fill="${N}" opacity=".18"/><g class="l1"><rect x="-14" y="-24" width="12" height="20" fill="${b}"/><rect x="-17" y="-7" width="15" height="8" rx="4" fill="${g}"/></g><g class="l2"><rect x="2" y="-24" width="12" height="20" fill="${b}"/><rect x="2" y="-7" width="15" height="8" rx="4" fill="${g}"/></g>${bun?`<circle cx="0" cy="-112" r="10" fill="${h}"/>`:''}<path d="M-19-60q19-9 38 0l3 41h-44z" fill="${coat?'#fff':b}"/>${coat?`<path d="M-7-63h14L2-20h-4z" fill="${b}"/>`:`<path d="M-7-63 0-52l7-11z" fill="${k}"/>`}<path d="M9-62q12 3 13 43H9z" fill="${N}" opacity=".12"/><path d="m-19-56-8 24M19-56l8 24" stroke="${coat?'#fff':b}" stroke-width="10" stroke-linecap="round"/><circle cx="-28" cy="-28" r="6" fill="${k}"/><circle cx="28" cy="-28" r="6" fill="${k}"/><circle cy="-84" r="24" fill="${k}"/><path d="M-25-83c-3-32 53-34 50 0-7-3-9-12-12-14-10 7-24 7-32 4-2 3-3 7-6 10z" fill="${h}"/>${cap?`<path d="M-24-91q24-32 48 0-24-9-48 0z" fill="${cap}"/>`:''}<g class="blink" fill="${N}"><circle cx="-9" cy="-81" r="3.400"/><circle cx="9" cy="-81" r="3.400"/></g><path d="M-6-71q6 5 12 0" stroke="${N}" stroke-width="2.500" fill="none" stroke-linecap="round"/></g>`;
+const cama=(x,y,s=1,k='#d99a6c',h='#2b1a12')=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M6-74V0M144-48V0" stroke="${N}" stroke-width="7" stroke-linecap="round"/><rect x="4" y="-32" width="142" height="13" rx="4" fill="#8fb8d6"/><rect x="8" y="-44" width="136" height="14" rx="6" fill="#fff"/><rect x="10" y="-60" width="36" height="18" rx="8" fill="#fff" stroke="#b9dcf0" stroke-width="2"/><circle cx="36" cy="-64" r="17" fill="${k}"/><path d="M19-64c-2-24 30-26 32-8-10 2-16-3-20-4-4 5-6 9-12 12z" fill="${h}"/><circle cx="38" cy="-63" r="2.500" fill="${N}"/><circle cx="48" cy="-62" r="2.500" fill="${N}"/><path d="M50-44q6-22 34-19l50 7q10 2 10 14z" fill="#55b9ee"/><path d="M50-44q3-8 9-13l84 9 1 6z" fill="#2f93cc"/></g>`;
+const RM=[
+['Quirófano','#bfe9e4',`<path d="M150 0v26" stroke="${N}" stroke-width="6"/><path d="M112 42q38-34 76 0z" fill="${N}"/><path d="M118 42h64l34 94H84z" fill="#fff" opacity=".45"/>${cama(80,180,.85)}${per(52,180,{b:'#1f8f86',cap:'#1f8f86',s:.9})}${per(250,180,{b:'#1f8f86',cap:'#1f8f86',k:'#b9764a',s:.9})}`],
+['Hospitalización','#d9ecfb',`<rect x="190" y="36" width="78" height="62" rx="6" fill="#fff"/><rect x="196" y="42" width="66" height="50" fill="#7fcdf4"/><path d="M196 80q30-14 66 0v12h-66z" fill="#2f93cc"/><path d="M40 60v120M30 60h20" stroke="${N}" stroke-width="4"/><path d="M30 62h16v26a8 8 0 0 1-16 0z" fill="#fff" stroke="${N}" stroke-width="2"/>${cama(62,180,1,'#c98555','#777')}`],
+['Laboratorio','#e6ddf6',`<rect x="26" y="40" width="110" height="8" fill="${N}"/>${[36,58,80,102].map((x,i)=>`<path d="M${x} 14h14v26h-14z" fill="${['#d52f3d','#55b9ee','#ffd23f','#7b4bb3'][i]}"/>`).join('')}${per(210,180,{b:N,coat:1,bun:1})}<rect x="20" y="122" width="150" height="58" fill="#fff"/><rect x="16" y="114" width="158" height="12" rx="3" fill="${N}"/><path d="M62 114h42v-8H84q22-14 8-36l-10 6q8 16-6 24H62z" fill="#2f93cc"/><path d="m70 62 14-10 14 24-12 8z" fill="${N}"/>`],
+['Urgencias','#fbdcd6',`<rect x="26" y="34" width="66" height="48" rx="6" fill="${N}"/><path d="M32 60h14l6-14 9 26 6-12h18" fill="none" stroke="#6be3a8" stroke-width="4"/><path d="M59 82v98" stroke="${N}" stroke-width="5"/>${cama(98,180,.95,'#e8ab7c','#5b2f17')}${per(268,180,{b:'#e4574f',k:'#b9764a',s:.92})}`],
+['Admisión','#fdf0c8',`<rect x="34" y="30" width="96" height="36" rx="8" fill="${N}"/><text x="82" y="54" font-size="19" fill="#fff" text-anchor="middle">Registro</text>${per(80,176,{b:N,bun:1,h:'#5b2f17',s:.86})}<rect x="22" y="116" width="128" height="64" rx="6" fill="#fff"/><rect x="16" y="108" width="140" height="13" rx="5" fill="#55b9ee"/><path d="M278 180q-26-44-6-90 26 40 6 90zM278 180q-4-40 18-58 2 40-18 58z" fill="#2f9e6d"/><rect x="262" y="156" width="32" height="24" rx="4" fill="#e4874f"/>`],
+['Farmacia','#d5f2df',`<rect x="22" y="22" width="150" height="100" fill="#fff"/>${[0,1,2].map(r=>`<path d="M22 ${54+r*34}h150" stroke="${N}" stroke-width="4"/>`+[0,1,2,3,4,5].map(c=>`<rect x="${28+c*24}" y="${32+r*34}" width="17" height="20" rx="3" fill="${['#f28a3c','#55b9ee','#e4574f','#2f9e6d','#7b4bb3','#ffd23f'][(c+r*2)%6]}"/>`).join('')).join('')}${per(232,180,{b:'#2f9e6d',coat:1,k:'#c98555'})}<rect x="18" y="138" width="158" height="42" fill="#8ed3aa"/><rect x="14" y="130" width="166" height="11" rx="4" fill="${N}"/>`]
+];
+/* ---------- hospital ---------- */
+let L={};
+const world=$('#world'),stage=$('#stage');
+const saguaro=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#2b8a63" stroke-width="26" stroke-linecap="round" fill="none"><path d="M0 0v-150M0-50h-40v-50M0-70h40v-46"/><path d="M7 0v-150" stroke="#1f7050" stroke-width="8"/></g>`;
+function build(){
+  const w=stage.clientWidth,h=stage.clientHeight,tall=w/h<1.05,C=tall?2:3,R=6/C,W=C*300,H=R*204;
+  const m=tall?44:110,VW=W+m*2,top=84,VH=H+top+56,gy=H+top;
+  world.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+  if(L.tall!==tall||!world.firstChild){
+    L={tall,pos:RM.map((_,i)=>({x:m+i%C*300,y:top+(i/C|0)*204}))};
+    world.innerHTML=`<circle cx="${VW-60}" cy="20" r="46" fill="#fff6c9"/><path d="M-3000 ${gy-150}h${VW+6000}v400h-${VW+6000}z" fill="#3aa3dc"/><path d="M-3000 ${gy-150}q300-10 600 0t600 0 600 0 600 0 600 0 600 0 600 0 600 0v26h-7000z" fill="#7fd0f3" opacity=".6"/><path d="M-900 ${gy-60}Q-500 ${gy-330}-250 ${gy-190}T${m+80} ${gy-60}zM${VW-160} ${gy-60}Q${VW+120} ${gy-300} ${VW+320} ${gy-170}T${VW+1300} ${gy-60}z" fill="#e3a878"/><path d="M-900 ${gy-60}Q-400 ${gy-170} ${m} ${gy-60}zM${VW-90} ${gy-60}Q${VW+420} ${gy-160} ${VW+1300} ${gy-60}z" fill="#cc8759"/><rect x="-3000" y="${gy-62}" width="${VW+6000}" height="70" fill="#f3d6a4"/><rect x="-3000" y="${gy}" width="${VW+6000}" height="900" fill="${N}"/><path d="M-3000 ${gy+30}H${VW+3000}" stroke="#fff" stroke-width="5" stroke-dasharray="40 34"/>${saguaro(-60,gy,1)}${saguaro(VW+80,gy,1.15)}${saguaro(VW+420,gy,.8)}${saguaro(-420,gy,1.2)}
+    <rect x="${m-12}" y="${top-12}" width="${W+24}" height="${H+12}" fill="#fff"/><path d="M${m+W} ${top-12}h12v${H+12}h-12z" fill="#b9dcf0"/><rect x="${m-22}" y="${top-24}" width="${W+44}" height="16" rx="5" fill="${N}"/><rect id="sign" x="${VW/2-135}" y="${top-76}" width="270" height="54" rx="12" fill="${N}"/><rect x="${VW/2-122}" y="${top-65}" width="32" height="32" rx="7" fill="#fff"/><path d="M${VW/2-106} ${top-60}v22m-11-11h22" stroke="#2f93cc" stroke-width="8"/><text x="${VW/2+22}" y="${top-40}" font-size="29" fill="#fff" text-anchor="middle">Saint Luke’s</text>
+    ${RM.map((r,i)=>{const p=L.pos[i];return`<g transform="translate(${p.x} ${p.y})"><rect width="296" height="192" fill="${r[1]}"/><rect y="176" width="296" height="16" fill="#fff"/><path d="M0 176h296" stroke="${N}" stroke-width="2" opacity=".3"/>${r[2]}<rect y="0" width="${r[0].length*10+24}" height="25" fill="#fff"/><text x="10" y="19" font-size="19" fill="${N}">${r[0]}</text></g>`}).join('')}
+    <g id="hero">${per(0,0,{b:N,g:'#55b9ee',h:'#1d1310',s:1.02})}<rect x="8" y="-52" width="22" height="28" rx="3" fill="#fff" stroke="#55b9ee" stroke-width="3"/><path d="M13-43h12M13-37h12M13-31h8" stroke="${N}" stroke-width="2"/></g><g id="als"></g>`;
+    L.at=4;
+  }
+  world.style.top=0;
+  if(!$('#menu').hidden){const y=$('#go').getBoundingClientRect().bottom+18-$('#sign').getBoundingClientRect().top;if(y>0)world.style.top=y+'px'}
+  place();if(G?.al)drawAl();
+}
+const place=()=>{const p=L.pos[L.at],h=$('#hero');h.style.transform=`translate(${p.x+190}px,${p.y+188}px)`};
+
+/* ---------- sonido ---------- */
+let on=true,ac;
+const tone=(f,d=.12,t=0,ty='triangle',v=.13)=>{if(!on)return;try{ac??=new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}};
+const S={ok(){[523,659,784].forEach((f,i)=>tone(f,.16,i*.07))},no(){tone(196,.25,0,'sawtooth',.07);tone(147,.3,.12,'sawtooth',.07)},al(){tone(880,.09);tone(1175,.12,.1)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.3,i*.12))}};
+const sndI=()=>{$('#snd').innerHTML=`<svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="${on?'M16 8q4 4 0 8M18.500 5q7 7 0 14':'m16 9 6 6m0-6-6 6'}" stroke="#fff" stroke-width="2" fill="none"/></svg>`;$('#snd').setAttribute('aria-pressed',on)};
+$('#snd').onclick=()=>{on=!on;sndI()};sndI();
+
+/* ---------- estado ---------- */
+let G=null,best=[0,0,0,0],R=null;
+try{const b=JSON.parse(localStorage.getItem('turnoSeguro'));if(Array.isArray(b)&&b.length===4)best=b}catch{}
+const nuevo=()=>({pts:0,ok:{c:0,a:0,s:0},n:{c:0,a:0,s:0},good:0,all:0,miss:[]});
+R=nuevo();
+const hud=()=>{$('#pts').textContent=R.pts;$('#stk').textContent=G?.stk||0;$('#bar i').style.width=(G?G.i/G.n*100:0)+'%'};
+const say=t=>{const e=$('#say');e.hidden=!t;e.textContent=t||''};
+const veil=$('#veil');
+const card=h=>{veil.innerHTML=`<div class="card" role="dialog" aria-modal="true">${h}</div>`;veil.hidden=false;veil.scrollTop=0};
+const foco=s=>veil.querySelector(s)?.focus({preventScroll:true});
+const cierra=()=>{veil.hidden=true;veil.innerHTML=''};
+const estr=(n,c='#7e9bc9')=>[1,2,3].map(i=>`<span style="color:${i<=n?'#ffd23f':c}">${ic('star')}</span>`).join('');
+function score(ok,extra=0){R.all++;if(ok){G.stk++;G.good++;R.good++;const p=100+extra+Math.min(G.stk-1,5)*10;R.pts+=p;S.ok()}else{G.stk=0;S.no()}hud()}
+
+function menu(){
+  G=null;cierra();say();$('#fall').hidden=true;$('#menu').hidden=false;$('#ttl').textContent='Turno seguro';
+  document.querySelectorAll('.hud').forEach(e=>e.hidden=true);hud();
+  $('#lv').innerHTML=NIV.map((l,i)=>`<button data-l="${i}">${l.n}<small>${l.d}</small><span class="st" aria-label="${best[i]} de 3 estrellas">${estr(best[i],'#34609f')}</span></button>`).join('');
+  build();if($('#als'))$('#als').innerHTML='';
+}
+$('#lv').onclick=e=>{const b=e.target.closest('button');if(b){R=nuevo();intro(+b.dataset.l)}};
+$('#go').onclick=()=>{R=nuevo();intro(0)};
+$('#home').onclick=menu;
+
+const regla=k=>`<div class="rule">${[...k].map(t=>`<div class="k-${t}">${ic(t)}<span><b>${TIPO[t].n}</b>${TIPO[t].d}</span></div>`).join('')}</div>`;
+function intro(l){
+  G={l,i:0,n:1,stk:0,good:0};$('#menu').hidden=true;document.querySelectorAll('.hud').forEach(e=>e.hidden=false);
+  $('#ttl').textContent=NIV[l].n;$('#fall').hidden=l!==1;build();$('#als').innerHTML='';say();hud();
+  const T=[
+   `<p>Toca las alertas antes de que se apaguen y decide qué pasó. Solo hazte una pregunta: <b>¿hubo daño?</b></p>${regla('ca')}`,
+   `<p>Los errores van hacia el paciente. Mira el que tiene <b>borde rojo</b> y toca la barrera que lo detiene. Si lo detienes, es cuasifalla. Si llega y causa daño, es evento adverso.</p><div class="opts" style="grid-template-columns:repeat(4,1fr);text-align:center;font-weight:800;font-size:15px">${HERR.map(h=>`<div style="display:grid;justify-items:center;align-content:start;gap:4px">${ic(h.p)}${h.n}</div>`).join('')}</div>`,
+   `<p>Ahora son dos preguntas: <b>¿hubo daño?</b> y, si lo hubo, <b>¿fue muerte o daño grave?</b></p>${regla('cas')}`,
+   `<p>Ya sabes qué pasó. Toca las acciones <b>en el orden correcto</b> y no caigas en las trampas.</p><p>El registro es anónimo, voluntario, confidencial y no punitivo: sirve para corregir el proceso, no para castigar.</p>`][l];
+  card(`<div class="in"><h2>${NIV[l].n}</h2>${T}<button id="ini">Comenzar</button></div>`);foco('#ini');
+  $('#ini').onclick=()=>{cierra();[ronda,caida,ronda,pasos][l]()};
+}
+/* ---------- niveles 1 y 3: ronda ---------- */
+let usados=new Set;
+const saca=(t,n)=>{let d=sh(CASOS.filter(c=>c.t===t&&!usados.has(c)));if(d.length<n){CASOS.forEach(c=>c.t===t&&usados.delete(c));d=sh(CASOS.filter(c=>c.t===t))}d=d.slice(0,n);d.forEach(c=>usados.add(c));return d};
+function ronda(){
+  const q=G.l?[...saca('c',2),...saca('a',3),...saca('s',3)]:[...saca('c',3),...saca('a',3)];
+  Object.assign(G,{q:sh(q),n:q.length,al:[],wait:.3,mode:'map'});say('Toca una alerta');hud();loop();
+}
+function drawAl(){
+  $('#als').innerHTML=G.al.map((a,i)=>{const p=L.pos[a.c.r];return`<g class="alert" data-i="${i}" tabindex="0" role="button" aria-label="Alerta en ${RM[a.c.r][0]}" transform="translate(${p.x+150} ${p.y+88})"><rect x="-150" y="-88" width="296" height="192" fill="#fff" opacity=".001"/><g class="pop"><path d="M-14 34 0 62l14-28z" fill="#e03a45"/><circle r="42" fill="#e03a45"/><circle class="ring" r="35" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="220" transform="rotate(-90)"/><path d="M0-19V5" stroke="#fff" stroke-width="11" stroke-linecap="round"/><circle cy="19" r="6" fill="#fff"/></g></g>`}).join('');
+}
+const LIFE=12;
+function tickMap(dt){
+  if(!veil.hidden||G.go)return;
+  G.wait-=dt;
+  if(G.wait<=0&&G.al.length<2&&G.q.length){
+    const j=G.q.findIndex(c=>!G.al.some(a=>a.c.r===c.r));
+    if(j>=0){G.al.push({c:G.q.splice(j,1)[0],t:LIFE});drawAl();S.al();G.wait=3.5}else G.wait=1;
+  }
+  let gone;
+  G.al.forEach((a,i)=>{a.t-=dt;const r=$(`#als [data-i="${i}"] .ring`);r&&(r.style.strokeDashoffset=220*(1-a.t/LIFE));if(a.t<=0)gone=a});
+  if(gone){G.al=G.al.filter(a=>a!==gone);G.q.push(gone.c);G.stk=0;S.no();say('Una alerta se quedó sin reporte. Volverá a ocurrir.');drawAl();hud()}
+}
+const abre=e=>{
+  const g=e.target.closest('.alert');if(!g||!G||G.go||!veil.hidden)return;
+  const a=G.al[+g.dataset.i];if(!a)return;G.go=1;L.at=a.c.r;const me=G;$('#hero').classList.add('walk');place();
+  setTimeout(()=>{$('#hero').classList.remove('walk');if(G!==me)return;G.go=0;G.al=G.al.filter(b=>b!==a);drawAl();caso(a.c)},580);
+};
+world.addEventListener('click',abre);
+world.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();abre(e)}});
+const pic=c=>`<svg class="pic" viewBox="0 0 600 192" aria-hidden="true"><rect width="600" height="192" fill="${RM[c.r][1]}"/><rect y="176" width="600" height="16" fill="#fff"/><g transform="translate(20 0)">${RM[c.r][2]}</g>${per(376,184,{b:N,g:'#55b9ee',h:'#1d1310',s:1.12})}<path d="m412 118 30-22v34z" fill="#fff"/><circle cx="500" cy="92" r="72" fill="#fff"/><g transform="translate(446 38) scale(1.8)">${I[c.p]}</g></svg>`;
+const via=t=>`<div class="path"><span>¿Hubo daño? ${t==='c'?'No':'Sí'}</span>${t!=='c'&&G.l>1?`<span>¿Muerte o daño grave? ${t==='s'?'Sí':'No'}</span>`:''}</div>`;
+function caso(c){
+  say();const ks=G.l?'cas':'ca';let t=20,fin=false;
+  card(`${pic(c)}<div class="in"><div class="time" title="Bono por rapidez"><i style="width:100%"></i></div><p class="case">${c.x}</p><div class="opts">${[...ks].map(k=>`<button class="k-${k}" data-k="${k}">${ic(k)}${TIPO[k].n}</button>`).join('')}</div></div>`);
+  foco('.case');
+  G.bono=dt=>{if(!fin){t=Math.max(0,t-dt);const i=veil.querySelector('.time i');i&&(i.style.width=t*5+'%')}};
+  G.pick=k=>{
+    if(fin||!ks.includes(k))return;fin=true;const ok=k===c.t;R.n[c.t]++;if(ok)R.ok[c.t]++;else R.miss.push(c);
+    G.i++;score(ok,Math.round(t*2.5));G.pick=null;
+    veil.querySelector('.time').remove();
+    veil.querySelector('.opts').outerHTML=`<div class="fb"><h3 style="color:${ok?'var(--ok)':'#b01f2c'}">${ok?'¡Correcto! ':'Casi. '}Es ${TIPO[c.t].n.toLowerCase()}</h3>${via(c.t)}<p>${c.w}</p></div><button id="sig">Seguir</button>`;
+    foco('#sig');$('#sig').onclick=()=>{cierra();G.bono=null;G.wait=.2;if(G.i>=G.n)fin_();else say('Toca una alerta')};
+    $('#sig').scrollIntoView({block:'nearest'});
+  };
+  veil.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');b&&G.pick(b.dataset.k)};
+}
+/* ---------- nivel 2: detén el error ---------- */
+$('#fall .bed').innerHTML=`<svg viewBox="0 -90 150 92">${cama(0,0)}</svg>`;
+$('#tools').innerHTML=HERR.map((h,i)=>`<button data-i="${i}">${ic(h.p)}${h.n}</button>`).join('');
+function caida(){
+  const q=sh(HERR.flatMap((h,i)=>sh(h.e).slice(0,3).map(x=>({i,x}))));
+  Object.assign(G,{q,n:q.length,fall:[],wait:.4,mode:'fall'});$('#errs').innerHTML='';hud();loop();
+}
+const fx=(x,y,t,k)=>{const d=document.createElement('div');d.className='fx k-'+k;d.textContent=t;d.style.left=x+'px';d.style.top=y+'px';$('#errs').append(d);setTimeout(()=>d.remove(),1000)};
+function tickFall(dt){
+  const H=$('#fall').clientHeight,W=$('#fall').clientWidth,fin=Math.max(120,H-$('.bed').offsetHeight-112-86);
+  G.wait-=dt;
+  if(G.q.length&&(G.wait<=0||!G.fall.length)){
+    const e=G.q.shift(),d=document.createElement('div'),k=G.n-G.q.length;d.className='err';d.textContent=e.x;
+    $('#errs').append(d);const w=d.offsetWidth,side=k%2;
+    G.fall.push({...e,d,y:-70,x:Math.max(8,W/2+(side?14:-w-14)+(Math.random()*60-30)*(W>600)),v:(H*.09+18)*(1+k*.045)});G.wait=Math.max(2.1,4-k*.17);
+  }
+  for(const e of [...G.fall]){
+    e.y+=e.v*dt;e.d.style.transform=`translate(${e.x}px,${e.y}px)`;
+    if(e.y>=fin){quita(e);fx(e.x,fin-20,'Evento adverso','a');G.i++;score(false);const b=$('#fall .bed');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')}
+  }
+  G.fall.forEach((e,i)=>e.d.classList.toggle('next',!i));
+  if(!G.q.length&&!G.fall.length){G.mode=null;const me=G;setTimeout(()=>{if(G===me)fin_()},900)}
+}
+const quita=e=>{e.d.remove();G.fall=G.fall.filter(f=>f!==e)};
+function barrera(i){
+  if(!G||G.mode!=='fall'||!veil.hidden)return;const e=G.fall[0];if(!e||e.y<-40)return;
+  if(e.i===i){quita(e);fx(e.x,e.y,'¡Cuasifalla!','c');G.i++;score(true)}
+  else{e.y+=28;tone(180,.12,0,'square',.05);const b=$(`#tools [data-i="${i}"]`);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+}
+$('#tools').onclick=e=>{const b=e.target.closest('button');b&&barrera(+b.dataset.i)};
+/* ---------- nivel 4: pasos ---------- */
+function pasos(){G.n=PASOS.length;G.mode='steps';hud();paso()}
+function paso(){
+  const c=PASOS[G.i];let n=0,mal=0;const all=sh([...c.ok.map((x,i)=>({x,i})),...c.no.map(([x,w])=>({x,w,i:-1}))]);
+  card(`${pic(c)}<div class="in"><p class="case">${c.x}</p><p>Toca las ${c.ok.length} acciones correctas, en orden.</p><div class="steps">${all.map((s,i)=>`<button data-i="${i}"><i></i>${s.x}</button>`).join('')}</div><div class="fb" id="nota" role="status" hidden></div></div>`);
+  const nota=t=>{$('#nota').hidden=false;$('#nota').innerHTML=t};
+  veil.querySelector('.steps').onclick=e=>{
+    const b=e.target.closest('button');if(!b||b.className==='done'||b.className==='bad'||n>=c.ok.length)return;const s=all[b.dataset.i];
+    if(s.i===n){n++;b.className='done';b.firstChild.textContent=n;$('#nota').hidden=true;tone(440+n*110,.15);
+      if(n===c.ok.length){G.i++;score(!mal);if(mal)R.pts+=40;hud();
+        nota(`<h3 style="color:${mal?N:'var(--ok)'}">${mal?'Listo, ya tienes el orden':'¡Perfecto, sin errores!'}</h3><p>Es ${TIPO[c.t].n.toLowerCase()}. Primero el paciente, después el reporte.</p>`);
+        $('#nota').insertAdjacentHTML('afterend','<button id="sig">Seguir</button>');foco('#sig');$('#sig').scrollIntoView({block:'nearest'});
+        $('#sig').onclick=()=>{cierra();G.i>=G.n?fin_():paso()}}
+    }else{mal++;S.no();if(s.i<0){b.className='bad';nota(`<p><b>Trampa.</b> ${s.w}</p>`)}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);nota('<p>Esa acción sí va, pero todavía no. ¿Qué es más urgente?</p>')}$('#nota').scrollIntoView({block:'nearest'})}
+  };
+}
+/* ---------- cierre ---------- */
+function fin_(){
+  G.mode=null;say();const p=G.good/G.n,st=p>=.9?3:p>=.7?2:p>=.4?1:0,l=G.l;
+  best[l]=Math.max(best[l],st);try{localStorage.setItem('turnoSeguro',JSON.stringify(best))}catch{}
+  S.win();$('#bar i').style.width='100%';
+  const msg=l===1?`Detuviste ${G.good} de ${G.n} errores. Cada uno es una cuasifalla y también se reporta.`:l===3?`Resolviste ${G.good} de ${G.n} casos sin errores.`:`Clasificaste bien ${G.good} de ${G.n} casos.`;
+  const ks='cas'.split('').filter(k=>R.n[k]);
+  const pct=Math.round(R.good/R.all*100),ult=l===3;
+  card(`<div class="in"><div class="stars" role="img" aria-label="${st} de 3 estrellas">${estr(st,'#d5e6f2')}</div><h2 style="text-align:center">${ult?'¡Turno terminado!':st>1?'¡Buen trabajo!':'Vas aprendiendo'}</h2><p style="text-align:center">${msg}</p>
+  ${ult?`<p style="text-align:center;font-weight:800">${R.pts} puntos, ${pct}% de aciertos</p>${ks.length?`<div class="bars">${ks.map(k=>`<div>${TIPO[k].n}<u><i class="k-${k}" style="width:${R.ok[k]/R.n[k]*100}%"></i></u>${R.ok[k]}/${R.n[k]}</div>`).join('')}</div>`:''}<p>Recuerda: lo que se reporta se corrige. Usa el registro de tu hospital, aunque no haya pasado nada.</p>`:''}
+  ${R.miss.length&&l!==1?`<details><summary>Repasar mis ${R.miss.length} fallas</summary>${R.miss.map(c=>`<p>${c.x} <b>${TIPO[c.t].n}.</b> ${c.w}</p>`).join('')}</details>`:''}
+  <div class="opts">${ult?'<button id="cop">Copiar resultado</button><button id="nx">Volver al menú</button>':`<button id="nx">Siguiente: ${NIV[l+1].n}</button>`}</div><button class="link" id="rep">Repetir este nivel</button></div>`);
+  foco('#nx');
+  $('#nx').onclick=()=>ult?menu():intro(l+1);
+  $('#rep').onclick=()=>{R=nuevo();intro(l)};
+  if(ult)$('#cop').onclick=async e=>{const b=e.currentTarget,t=`Turno seguro, ${new Date().toLocaleDateString('es-MX')}: ${R.pts} puntos, ${pct}% de aciertos (${R.good} de ${R.all}).`;try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{b.outerHTML=`<p>${t}</p>`}};
+}
+/* ---------- bucle ---------- */
+let raf=0,last=0;
+function loop(){cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(step)}
+function step(t){
+  const dt=Math.min(.05,(t-last)/1000);last=t;if(!G||!G.mode)return;
+  if(G.mode==='map'){tickMap(dt);G.bono?.(dt)}else if(G.mode==='fall'&&veil.hidden)tickFall(dt);
+  if(G&&(G.mode==='map'||G.mode==='fall'))raf=requestAnimationFrame(step);
+}
+addEventListener('keydown',e=>{const n=+e.key;if(!n||!G)return;if(G.mode==='fall'&&n<5)barrera(n-1);else if(G.pick&&n<4)G.pick('cas'[n-1])});
+const ro=new ResizeObserver(()=>build());
+menu();ro.observe(stage);
+}
+</script>
+</body>
+</html>
